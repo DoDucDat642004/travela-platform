@@ -42,12 +42,26 @@ class SearchController extends Controller
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
 
-        // Chuyển đổi định dạng ngày tháng
-        $formattedStartDate = $startDate ? Carbon::createFromFormat('d/m/Y', $startDate)->format('Y-m-d') : null;
-        $formattedEndDate = $endDate ? Carbon::createFromFormat('d/m/Y', $endDate)->format('Y-m-d') : null;
+        $formattedStartDate = null;
+        if (is_string($startDate) && $startDate !== '') {
+            try {
+                $formattedStartDate = Carbon::createFromFormat('d/m/Y', $startDate)->format('Y-m-d');
+            } catch (\Throwable $e) {
+                $formattedStartDate = null;
+            }
+        }
+        $formattedEndDate = null;
+        if (is_string($endDate) && $endDate !== '') {
+            try {
+                $formattedEndDate = Carbon::createFromFormat('d/m/Y', $endDate)->format('Y-m-d');
+            } catch (\Throwable $e) {
+                $formattedEndDate = null;
+            }
+        }
 
-        // Chuyển đổi giá trị sang tên chi tiết nếu có trong mảng
-        $destinationName = $destinationMap[$destination];
+        $destinationName = is_string($destination) && $destination !== ''
+            ? ($destinationMap[$destination] ?? $destination)
+            : null;
 
         $dataSearch = [
             'destination' => $destinationName,
@@ -57,7 +71,6 @@ class SearchController extends Controller
 
         $tours = $this->tours->searchTours($dataSearch);
 
-        // dd($tours);
 
         return view('clients.search', compact('title', 'tours'));
     }
@@ -86,7 +99,6 @@ class SearchController extends Controller
             \Log::error('Lỗi khi gọi API liên quan: ' . $e->getMessage());
         }
 
-        // dd($resultTours);
         if ($resultTours) {
             $tours = $this->tours->toursSearch($resultTours);
 
@@ -97,7 +109,6 @@ class SearchController extends Controller
             $tours = $this->tours->searchTours($dataSearch);
         }
 
-        // dd($tours);
 
         return view('clients.search', compact('title', 'tours'));
     }

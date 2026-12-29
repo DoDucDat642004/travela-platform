@@ -98,7 +98,7 @@
             <div class="col-lg-8">
                 <div class="tour-details-content">
                     <h3>Khám phá Tours</h3>
-                    <p>{!! $tourDetail->description !!} </p>
+                    <p>{!! \App\Support\HtmlSanitizer::clean($tourDetail->description) !!} </p>
                     <div class="row pb-55">
                         <div class="col-md-6">
                             <div class="tour-include-exclude mt-30">
@@ -146,7 +146,7 @@
                             <div id="collapseTwo{{ $timeline->timeLineId }}" class="accordion-collapse collapse"
                                 data-bs-parent="#faq-accordion-two">
                                 <div class="accordion-body">
-                                    <p>{!! $timeline->description !!}</p>
+                                    <p>{!! \App\Support\HtmlSanitizer::clean($timeline->description) !!}</p>
                                 </div>
                             </div>
                         </div>

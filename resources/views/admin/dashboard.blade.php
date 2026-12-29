@@ -20,7 +20,7 @@
                     </div>
                     <div class="col-md-3 col-sm-4  tile_stats_count">
                         <span class="count_top"><i class="fa fa-user"></i> Số người dùng đăng ký</span>
-                        <div class="count green"><i class="fa fa-sort-asc"></i> 2,500</div>
+                        <div class="count green"><i class="fa fa-sort-asc"></i> {{ number_format($summary['userCount']) }}</div>
                     </div>
                     <div class="col-md-3 col-sm-4  tile_stats_count">
                         <span class="count_top"><i class="fa fa-user"></i> Tổng doanh thu</span>
@@ -118,14 +118,7 @@
                         <div class="x_content">
 
                             <div id="echart_donut" data-payment-method='{{ json_encode($paymentStatus) }}'
-                                style="height: 350px; -webkit-tap-highlight-color: transparent; user-select: none; position: relative; background-color: transparent;"
-                                _echarts_instance_="ec_1733563825119">
-                                <div
-                                    style="position: relative; overflow: hidden; width: 380px; height: 350px; cursor: default;">
-                                    <canvas width="380" height="350" data-zr-dom-id="zr_0"
-                                        style="position: absolute; left: 0px; top: 0px; width: 380px; height: 350px; user-select: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0);"></canvas>
-                                </div>
-                            </div>
+                                style="height: 350px; width: 100%; background-color: transparent;"></div>
 
                         </div>
                     </div>
@@ -219,7 +212,7 @@
 
                     <div class="x_panel">
                         <div class="x_title">
-                            <h2>Doanh thu theo tháng</h2>
+                            <h2>Doanh thu theo tháng <small>Tất cả các năm</small></h2>
                             <ul class="nav navbar-right panel_toolbox">
                                 <li><a class="collapse-link"><i class="fa fa-chevron-up"></i></a>
                                 </li>
@@ -233,7 +226,7 @@
                             <div class="clearfix"></div>
                         </div>
                         <div class="x_content">
-                            <canvas id="lineChart" data-revenue-per-month = {{ json_encode($revenue)}}></canvas>
+                            <canvas id="lineChart" data-revenue-per-month="{{ json_encode($revenue) }}"></canvas>
                         </div>
 
                     </div>

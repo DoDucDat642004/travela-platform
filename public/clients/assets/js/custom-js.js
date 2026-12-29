@@ -2,10 +2,7 @@ $(document).ready(function () {
 
     var sqlInjectionPattern = /[<>'"%;()&+]/;
 
-    /****************************************
-     *              PAGE LOGIN              *
-     * ***************************************/
-    //Handle click switch tab
+//Handle click switch tab
     $("#sign-up").click(function () {
         $(".sign-in").hide();
         $(".signup").show();
@@ -57,7 +54,6 @@ $(document).ready(function () {
                 password: password,
                 _token: $('input[name="_token"]').val(),
             };
-            console.log(formData, $(this).attr("action"));
 
             $.ajax({
                 type: "POST",
@@ -141,7 +137,6 @@ $(document).ready(function () {
                 _token: $('input[name="_token"]').val(),
             };
             
-            console.log(formData, $(this).attr("action"));
 
             $.ajax({
                 type: "POST",
@@ -165,24 +160,15 @@ $(document).ready(function () {
         }
     });
 
-    /****************************************
-     *              HOME PAGE             *
-     * ***************************************/
-    $("#start_date, #end_date").datetimepicker({
+$("#start_date, #end_date").datetimepicker({
         format: "d/m/Y",
         timepicker: false,
     });
-    /****************************************
-     *              HEADER                  *
-     * ***************************************/
-    $("#userDropdown").click(function () {
+$("#userDropdown").click(function () {
         $("#dropdownMenu").toggle(); // Toggle dropdown menu when user clicks
     });
 
-    /****************************************
-     *              PAGE TOURS              *
-     * ***************************************/
-    // Kiểm tra nếu thanh trượt đã tồn tại
+// Kiểm tra nếu thanh trượt đã tồn tại
     if ($(".price-slider-range").length) {
         $(".price-slider-range").on("slide", function (event, ui) {
             filterTours(ui.values[0], ui.values[1]);   
@@ -218,7 +204,6 @@ $(document).ready(function () {
             time: duration,
             sorting: sorting,
         };
-        console.log(formDataFilter);
 
         $.ajax({
             url: filterToursUrl,
@@ -238,7 +223,6 @@ $(document).ready(function () {
         $("#tours-container").addClass("hidden-content");
 
         var url = $(this).attr("href");
-        console.log(url);
 
         $.ajax({
             url: url,
@@ -254,7 +238,6 @@ $(document).ready(function () {
                 $(".loader").hide();
             },
             error: function (xhr, status, error) {
-                console.log("Có lỗi xảy ra trong quá trình tải dữ liệu!");
             },
         });
     });
@@ -289,15 +272,11 @@ $(document).ready(function () {
                 $(".loader").hide();
             },
             error: function (xhr, status, error) {
-                console.log("Có lỗi xảy ra trong quá trình tải dữ liệu!");
             },
         });
     });
 
-    /****************************************
-     *             PAGE USER-PROFILE        *
-     * ***************************************/
-    $(".updateUser").on("submit", function (e) {
+$(".updateUser").on("submit", function (e) {
         e.preventDefault();
         var fullName = $("#inputFullName").val();
         var address = $("#inputLocation").val();
@@ -312,14 +291,11 @@ $(document).ready(function () {
             _token: $('input[name="_token"]').val(),
         };
 
-        console.log(dataUpdate);
-
         $.ajax({
             type: "POST",
             url: $(this).attr("action"),
             data: dataUpdate,
             success: function (response) {
-                console.log(response);
 
                 if (response.success) {
                     toastr.success(response.message);
@@ -365,8 +341,6 @@ $(document).ready(function () {
                 newPass: newPass,
                 _token: $('input[name="_token"]').val(),
             };
-
-            console.log(updatePass);
 
             $.ajax({
                 type: "POST",
@@ -414,9 +388,7 @@ $(document).ready(function () {
             const formData = new FormData();
             formData.append("avatar", file);
 
-            console.log(url_avatar);
-
-            // // Gửi AJAX đến server
+            // Gửi AJAX đến server
             $.ajax({
                 url: url_avatar,
                 type: "POST",
@@ -440,10 +412,7 @@ $(document).ready(function () {
         }
     });
 
-    /****************************************
-     *             PAGE BOOKING             *
-     * ***************************************/
-    let discount = 0; // Giảm giá, có thể cập nhật khi áp dụng mã giảm giá
+let discount = 0; // Giảm giá, có thể cập nhật khi áp dụng mã giảm giá
     let totalPrice = 0; // Khai báo biến totalPrice để lưu tổng giá trị
 
     function updateSummary() {
@@ -655,10 +624,6 @@ $(document).ready(function () {
                     onApprove: function (data, actions) {
                         return actions.order.capture().then(function (details) {
                             // Hiển thị thông tin thanh toán thành công
-                            console.log(
-                                "Transaction completed by " +
-                                    details.payer.name.given_name
-                            );
                             // Tạo input hidden mới
                             var hiddenInput = $("<input>", {
                                 type: "hidden", // Loại input là hidden
@@ -698,11 +663,19 @@ $(document).ready(function () {
         }
     });
 
-    // Save form data to localStorage before payment
+    // Keep the draft in this tab only while the payment provider redirects.
     $("#btn-momo-payment").click(function (e) {
         e.preventDefault();
         var urlMomo = $(this).data("urlmomo");
 
+        if (!$("#agree").is(":checked")) {
+            toastr.error("Vui lòng đồng ý với điều khoản trước khi thanh toán.");
+            return;
+        }
+        if (discount !== 0) {
+            toastr.error("MoMo chưa hỗ trợ mã giảm giá. Vui lòng bỏ mã trước khi thanh toán.");
+            return;
+        }
         if (validateBookingForm()) {
             // Gather form data
             var bookingData = {
@@ -715,16 +688,15 @@ $(document).ready(function () {
                 payment: $("input[name='payment']:checked").val(),
                 payment_hidden: $("#payment_hidden").val(),
             };
-            console.log(bookingData);
 
-            // Save to localStorage
-            localStorage.setItem("bookingData", JSON.stringify(bookingData));
+            sessionStorage.setItem("bookingData:" + $("#tourId").val(), JSON.stringify(bookingData));
 
             $.ajax({
                 url: urlMomo, // Route tạo yêu cầu thanh toán Momo
                 method: "POST",
                 data: {
-                    amount: totalPrice,
+                    numAdults: bookingData.numAdults,
+                    numChildren: bookingData.numChildren,
                     tourId: $("input[name='tourId']").val(),
                     _token: $('input[name="_token"]').val(),
                 },
@@ -743,42 +715,27 @@ $(document).ready(function () {
         }
     });
 
-    var savedData = localStorage.getItem("bookingData");
-    if (savedData) {
-        var bookingData = JSON.parse(savedData);
-        console.log(bookingData);
-
-        $("#username").val(bookingData.fullName);
-        $("#email").val(bookingData.email);
-        $("#tel").val(bookingData.tel);
-        $("#address").val(bookingData.address);
-        $("#numAdults").val(bookingData.numAdults);
-        $("#numChildren").val(bookingData.numChildren);
-        $("input[name='payment'][value='" + bookingData.payment + "']").prop(
-            "checked",
-            true
-        );
-        $("#payment_hidden").val(bookingData.payment_hidden);
-        $("#agree").prop("checked", true);
-        // Vô hiệu hóa tất cả các radio button
-        $('input[name="payment"]').prop("disabled", true);
-
-        // Clear booking data after populating the form
-        localStorage.removeItem("bookingData");
+    if ($("input[name='transactionIdMomo']").length) {
+        const key = "bookingData:" + $("#tourId").val();
+        const saved = sessionStorage.getItem(key);
+        if (saved) {
+            sessionStorage.removeItem(key);
+            const draft = JSON.parse(saved);
+            $("#username").val(draft.fullName);
+            $("#email").val(draft.email);
+            $("#tel").val(draft.tel);
+            $("#address").val(draft.address);
+        }
+        $("input[name='payment'][value='momo-payment']").prop("checked", true);
+        $("#payment_hidden").val("momo-payment");
+        $(".booking-container .quantity-btn, .booking-container .btn-coupon, input[name='payment']").prop("disabled", true);
+        $(".btn-submit-booking").show();
     }
     // Khởi tạo tổng giá khi trang vừa tải
     updateSummary();
     toggleButtonState();
 
-    /****************************************
-     *             PAGE BOOKED              *
-     * ***************************************/
-
-    /****************************************
-     *             PAGE TOURDETAIL          *
-     * ***************************************/
-
-    let currentRating = 0;
+let currentRating = 0;
 
     $("#rating-stars i").on("mouseover", function () {
         let rating = $(this).data("value");
@@ -787,7 +744,6 @@ $(document).ready(function () {
 
     $("#rating-stars i").on("click", function () {
         currentRating = $(this).data("value");
-        console.log("Sao đã chọn :", currentRating);
     });
 
     $("#rating-stars i").on("mouseout", function () {
@@ -886,12 +842,7 @@ $(document).ready(function () {
         });
     });
 
-    /****************************************
-     *             PAGE CONTACT             *
-     * ***************************************/
-
-
-    $('#contactForm').submit(function (event) {
+$('#contactForm').submit(function (event) {
         event.preventDefault();
 
         var name = $('#name').val();
@@ -910,14 +861,9 @@ $(document).ready(function () {
             return false;
         }
 
-
         this.submit();
     });
-    /****************************************
-     *             HANDLE SEARCH            *
-     * ***************************************/
-
-    $('#search_form').on('submit', function(event) {
+$('#search_form').on('submit', function(event) {
         // Lấy giá trị các trường cần kiểm tra
         var destination = $('#destination').val();
         var startDate = $('#start_date').val();
@@ -948,12 +894,7 @@ $(document).ready(function () {
         }
     });
 
-
-    /****************************************
-     *  HANDLE SEARCH Speech Recognition    *
-     * ***************************************/
-
-     // Kiểm tra nếu trình duyệt hỗ trợ Speech Recognition
+// Kiểm tra nếu trình duyệt hỗ trợ Speech Recognition
      if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
         var recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
         recognition.lang = 'vi-VN'; // Cài đặt ngôn ngữ nhận diện
@@ -974,7 +915,6 @@ $(document).ready(function () {
         });
     
         recognition.onstart = function() {
-            console.log('Speech recognition started');
             isRecognizing = true; // Đánh dấu trạng thái nhận diện
             $('#voice-search').removeClass('fa-microphone').addClass('fa-microphone-slash'); // Đổi icon thành micro gạch
         };
@@ -991,17 +931,14 @@ $(document).ready(function () {
         };
     
         recognition.onerror = function(event) {
-            console.log('Speech recognition error', event.error);
             toastr.error('Có lỗi xảy ra khi nhận diện giọng nói: ' + event.error);
         };
     
         recognition.onend = function() {
-            console.log('Speech recognition ended');
             $('#voice-search').removeClass('fa-microphone-slash').addClass('fa-microphone'); // Đổi icon về micro
             isRecognizing = false; // Đánh dấu trạng thái nhận diện kết thúc
         };
     } else {
-        console.log('Speech recognition not supported in this browser.');
         toastr.error('Trình duyệt của bạn không hỗ trợ nhận diện giọng nói.');
     }
     

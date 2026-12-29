@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\clients;
 
 use App\Http\Controllers\Controller;
-use App\Models\Clients\Tours;
+use App\Models\clients\Tours;
 use Illuminate\Http\Request;
 
 class ToursController extends Controller
@@ -21,7 +21,6 @@ class ToursController extends Controller
         $title = 'Tours';
         $tours = $this->tours->getAllTours(9);
         $domain = $this->tours->getDomain();
-        // dd($tours);
         $domainsCount = [
             'mien_bac' => optional($domain->firstWhere('domain', 'b'))->count,
             'mien_trung' => optional($domain->firstWhere('domain', 't'))->count,
@@ -74,7 +73,9 @@ class ToursController extends Controller
                 '4n3d' => '4 ngày 3 đêm',
                 '5n4d' => '5 ngày 4 đêm'
             ];
-            $conditions[] = ['time', '=', $time[$duration]];
+            if (isset($time[$duration])) {
+                $conditions[] = ['time', '=', $time[$duration]];
+            }
         }
 
         // Handle orderby filter
@@ -93,7 +94,6 @@ class ToursController extends Controller
             }
         }
 
-        // dd($conditions);
         $tours = $this->tours->filterTours($conditions, $sorting);
 
         // If not paginated, simulate pagination

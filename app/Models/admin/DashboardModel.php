@@ -21,12 +21,14 @@ class DashboardModel extends Model
         $totalAmount = DB::table('tbl_checkout')
             ->where('paymentStatus', 'y')
             ->sum('amount');
+        $userCount = DB::table('tbl_users')->count();
 
         // Trả về mảng chứa các dữ liệu tổng hợp
         return [
             'tourWorking' => $tourWorking,
             'countBooking' => $countBooking,
-            'totalAmount' => $totalAmount,
+            'totalAmount' => (float) ($totalAmount ?? 0),
+            'userCount' => $userCount,
         ];
     }
 
@@ -54,6 +56,7 @@ class DashboardModel extends Model
     {
         return DB::table('tbl_tours')
             ->join('tbl_booking', 'tbl_tours.tourId', '=', 'tbl_booking.tourId')
+            ->where('tbl_booking.bookingStatus', '!=', 'c')
             ->select('tbl_tours.tourId', 'tbl_tours.title', 'tbl_tours.quantity', DB::raw('SUM(tbl_booking.numAdults + tbl_booking.numChildren) as booked_quantity'))
             ->groupBy('tbl_tours.tourId', 'tbl_tours.quantity', 'tbl_tours.title')
             ->orderByDesc(DB::raw('SUM(tbl_booking.numAdults + tbl_booking.numChildren)')) // Sắp xếp theo số lượng đặt tour giảm dần
@@ -73,26 +76,25 @@ class DashboardModel extends Model
 
     }
 
-    public function getRevenuePerMonth()
+    public function getRevenuePerMonth(): array
     {
-        $monthlyRevenue = DB::table('tbl_booking')
-            ->select(DB::raw('MONTH(bookingDate) as month, SUM(totalPrice) as revenue'))
-            ->where('bookingStatus', 'y')
-            ->groupBy(DB::raw('MONTH(bookingDate)'))
-            ->orderBy('month', 'asc')
-            ->get();
+        // Use the same paid receipts as the KPI, grouped by payment month across all years.
+        $receipts = DB::table('tbl_checkout')
+            ->where('paymentStatus', 'y')
+            ->whereNotNull('paymentDate')
+            ->select('paymentDate', 'amount')
+            ->cursor();
 
-        // Chuẩn bị mảng doanh thu với 12 tháng
-        $revenueData = array_fill(0, 12, 0);  // Mảng chứa doanh thu cho 12 tháng
-
-        // Gán doanh thu cho từng tháng
-        foreach ($monthlyRevenue as $data) {
-                $revenueData[$data->month - 1] = $data->revenue;  // Gán doanh thu cho tháng tương ứng
+        $months = array_fill(0, 12, 0);
+        foreach ($receipts as $receipt) {
+            $date = substr((string) $receipt->paymentDate, 0, 10);
+            if (!preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts)
+                || !checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1])) {
+                continue;
+            }
+            $months[(int) $parts[2] - 1] += (float) $receipt->amount;
         }
 
-        return $revenueData;
+        return $months;
     }
-
-
-
 }

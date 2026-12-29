@@ -739,7 +739,7 @@ function init_chart_doughnut() {
                 type: "doughnut",
                 tooltipFillColor: "rgba(51, 51, 51, 0.55)",
                 data: {
-                    labels: ["Miền Bắc", "Miền Trung", "Miên Nam"],
+                    labels: ["Miền Bắc", "Miền Trung", "Miền Nam"],
                     datasets: [
                         {
                             data: chartValues,
@@ -2859,7 +2859,6 @@ function init_charts() {
     if ($("#lineChart").length) {
         var ctx = document.getElementById("lineChart");
         var revenue = $("#lineChart").data("revenue-per-month");
-        console.log(revenue);
         
         var lineChart = new Chart(ctx, {
             type: "line",
@@ -4963,7 +4962,7 @@ function init_echarts() {
     if ($("#echart_donut").length) {
         var echartDonut = echarts.init(document.getElementById("echart_donut"), theme);
     
-        var paymentData = $("#echart_donut").data("payment-method");
+        var paymentData = $("#echart_donut").data("payment-method") || [];
     
         var paymentMethodNames = {
             "momo-payment": "Thanh toán bằng Momo",
@@ -4988,7 +4987,6 @@ function init_echarts() {
             };
         });
     
-        console.log(chartData);  // Kiểm tra dữ liệu chuẩn bị cho biểu đồ
     
         // Thiết lập biểu đồ ECharts
         echartDonut.setOption({

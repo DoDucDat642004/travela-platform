@@ -24,7 +24,6 @@ class BookingManagementController extends Controller
         $list_booking = $this->booking->getBooking();
         $list_booking = $this->updateHideBooking($list_booking);
 
-        // dd($list_booking);
 
         return view('admin.booking', compact('title', 'list_booking'));
     }
@@ -60,7 +59,6 @@ class BookingManagementController extends Controller
         $title = 'Chi tiết đơn đặt';
 
         $invoice_booking = $this->booking->getInvoiceBooking($bookingId);
-        // dd($invoice_booking);
         $hide='hide';
         if ($invoice_booking->transactionId == null) {
             $invoice_booking->transactionId = 'Thanh toán tại công ty Travela';
@@ -128,27 +126,20 @@ class BookingManagementController extends Controller
         }
     }
 
-    public function receiviedMoney(Request $request){
-        $bookingId = $request->bookingId;
-
-        $dataUpdate = [
-            'paymentStatus' => 'y'
-        ];
-
-        $result = $this->booking->updateCheckout($bookingId, $dataUpdate);
-
-        if ($result) {
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Cập nhật trạng thái thành công.',
-            ]);
-        } else {
+    public function receiviedMoney(Request $request)
+    {
+        $data = $request->validate(['bookingId' => ['required', 'integer', 'min:1']]);
+        if (!$this->booking->markCheckoutPaid((int) $data['bookingId'])) {
             return response()->json([
                 'success' => false,
-                'message' => 'Cập nhật thất bại.'
-            ], 500);
+                'message' => 'Không tìm thấy giao dịch đang chờ thanh toán.',
+            ], 409);
         }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Cập nhật trạng thái thành công.',
+        ]);
     }
 
     private function updateHideBooking($list_booking)

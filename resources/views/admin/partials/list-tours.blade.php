@@ -2,7 +2,7 @@
     <tr>
         <td>{{ $tour->title }}</td>
         <td>{{ $tour->time }}</td>
-        <td>{!! $tour->description !!}</td>
+        <td>{!! \App\Support\HtmlSanitizer::clean($tour->description) !!}</td>
         <td>{{ $tour->quantity }}</td>
         <td>{{ number_format($tour->priceAdult, 0, ',', '.') }}</td>
         <td>{{ number_format($tour->priceChild, 0, ',', '.') }}</td>

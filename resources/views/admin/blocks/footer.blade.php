@@ -59,8 +59,8 @@
 <script src="{{ asset('admin/build/js/custom.js') }}"></script>
 <!-- jQuery Smart Wizard -->
 <script src="{{ asset('admin/vendors/jQuery-Smart-Wizard/js/jquery.smartWizard.js') }}"></script>
-{{-- jquery-toast  --}}
-<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+{{-- jquery-toast (local PHPFlasher bundle) --}}
+<script src="{{ asset('vendor/flasher/toastr.min.js') }}"></script>
 
 {{-- ckeditor  --}}
 <script src="{{ asset('admin/assets/js/ckeditor/ckeditor.js') }}"></script>

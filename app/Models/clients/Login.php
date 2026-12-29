@@ -1,10 +1,12 @@
 <?php
 
 namespace App\Models\clients;
+
+use App\Support\PasswordHashVerifier;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
-
+use Illuminate\Support\Facades\Hash;
 
 class Login extends Model
 {
@@ -15,21 +17,18 @@ class Login extends Model
     public function registerAcount($data)
     {
         $userId = DB::table($this->table)->insertGetId($data);
-
         if ($userId) {
             return DB::table($this->table)->where('userId', $userId)->first();
         }
-
         return null;
     }
 
-    public function checkUserExist($username, $email) : bool{
-        $check = DB::table(($this->table))
-        ->where('username', $username)
-        ->orWhere('email', $email)
-        ->exists();
-
-        return $check;
+    public function checkUserExist($username, $email): bool
+    {
+        return DB::table($this->table)
+            ->where('username', $username)
+            ->orWhere('email', $email)
+            ->exists();
     }
 
     public function getUserByToken($token)
@@ -37,7 +36,6 @@ class Login extends Model
         return DB::table($this->table)->where('activation_token', $token)->first();
     }
 
-    // Cập nhật thông tin kích hoạt tài khoản
     public function activateUserAccount($token)
     {
         return DB::table($this->table)
@@ -47,21 +45,45 @@ class Login extends Model
 
     public function login($account)
     {
-        $getUser = DB::table($this->table)
-            ->where('username', $account['username'])
-            ->where('password', $account['password'])
+        $username = (string) ($account['username'] ?? '');
+        $plainPassword = (string) ($account['plain_password'] ?? '');
+        if ($username === '' || $plainPassword === '') {
+            return null;
+        }
+
+        $user = DB::table($this->table)
+            ->where('username', $username)
             ->first();
 
-        return $getUser;
+        if (!$user) {
+            return null;
+        }
+
+        // Enforce active account and block banned ('b') or deleted ('d') accounts.
+        if (($user->isActive ?? 'n') !== 'y' || in_array($user->status ?? null, ['b', 'd'], true)) {
+            return null;
+        }
+
+        $verification = PasswordHashVerifier::verify($plainPassword, $user->password ?? null);
+        if (!$verification['valid']) {
+            return null;
+        }
+
+        if ($verification['needsRehash']) {
+            $newHash = Hash::make($plainPassword);
+            DB::table($this->table)
+                ->where('userId', $user->userId)
+                ->update(['password' => $newHash]);
+            $user->password = $newHash;
+        }
+
+        return $user;
     }
 
-
-    //Login with google
     public function checkUserExistGoogle($google_id)
     {
-        $check = DB::table($this->table)
-            ->where('google_id', $google_id)->first();
-
-        return $check;
+        return DB::table($this->table)
+            ->where('google_id', $google_id)
+            ->first();
     }
 }

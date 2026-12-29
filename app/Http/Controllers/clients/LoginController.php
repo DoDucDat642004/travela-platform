@@ -3,13 +3,12 @@
 namespace App\Http\Controllers\clients;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\clients\Login;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Mail;
 use App\Models\clients\User;
-
-
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 
 class LoginController extends Controller
 {
@@ -21,45 +20,55 @@ class LoginController extends Controller
         $this->login = new Login();
         $this->user = new User();
     }
+
     public function index()
     {
         $title = 'Đăng nhập';
         return view('clients.login', compact('title'));
     }
 
-
     public function register(Request $request)
     {
-        $username_regis = $request->username_regis;
-        $email = $request->email;
-        $password_regis = $request->password_regis;
-        $re_password_regis = $request->re_password;
+        $username_regis = trim((string) $request->username_regis);
+        $email = trim((string) $request->email);
+        $password_regis = (string) $request->password_regis;
+        $re_password_regis = (string) $request->re_password;
 
-        $checkAccountExist = $this->login->checkUserExist($username_regis, $email);
-        if ($checkAccountExist) {
+        if ($username_regis === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($password_regis) < 6) {
             return response()->json([
                 'success' => false,
-                'message' => 'Tên người dùng hoặc email đã tồn tại!'
+                'message' => 'Thông tin đăng ký không hợp lệ (mật khẩu tối thiểu 6 ký tự)!',
+            ], 422);
+        }
+
+        if ($re_password_regis !== '' && $password_regis !== $re_password_regis) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Mật khẩu xác nhận không khớp!',
+            ], 422);
+        }
+
+        if ($this->login->checkUserExist($username_regis, $email)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Tên người dùng hoặc email đã tồn tại!',
             ]);
         }
 
-        $activation_token = Str::random(60); // Tạo token ngẫu nhiên
-        // Nếu không tồn tại, thực hiện đăng ký
-        $dataInsert = [
-            'username'         => $username_regis,
-            'email'            => $email,
-            'password'         => md5($password_regis),
-            'activation_token' => $activation_token
-        ];
+        $activation_token = Str::random(60);
+        $this->login->registerAcount([
+            'username' => $username_regis,
+            'email' => $email,
+            'password' => Hash::make($password_regis),
+            'activation_token' => $activation_token,
+            'isActive' => 'n',
+        ]);
 
-        $this->login->registerAcount($dataInsert);
-
-        // Gửi email kích hoạt
         $this->sendActivationEmail($email, $activation_token);
 
         return response()->json([
             'success' => true,
-            'message' => 'Đăng ký thành công! Vui lòng kiểm tra email để kích hoạt tài khoản.'
+            'message' => 'Đăng ký thành công! Vui lòng kiểm tra email để kích hoạt tài khoản.',
         ]);
     }
 
@@ -78,54 +87,45 @@ class LoginController extends Controller
         $user = $this->login->getUserByToken($token);
         if ($user) {
             $this->login->activateUserAccount($token);
-
             return redirect('/login')->with('message', 'Tài khoản của bạn đã được kích hoạt!');
-        } else {
-            return redirect('/login')->with('error', 'Mã kích hoạt không hợp lệ!');
         }
+        return redirect('/login')->with('error', 'Mã kích hoạt không hợp lệ!');
     }
 
-    //Xử lý người dùng đăng nhập
     public function login(Request $request)
     {
-        $username = $request->username;
-        $password = $request->password;
+        $username = trim((string) $request->username);
+        $password = (string) $request->password;
 
-        $data_login = [
+        $user_login = $this->login->login([
             'username' => $username,
-            'password' => md5($password)
-        ];
+            'plain_password' => $password,
+        ]);
 
-        $user_login = $this->login->login($data_login);
-        $userId = $this->user->getUserId($username);
-        $user = $this->user->getUser($userId);
-
-        if ($user_login != null) {
-            $request->session()->put('username', $username);
-            $request->session()->put('avatar', $user->avatar);
-            toastr()->success("Đăng nhập thành công!",[],'Thông báo');
+        if ($user_login !== null) {
+            $request->session()->regenerate();
+            $request->session()->put('username', $user_login->username);
+            $request->session()->put('userId', $user_login->userId);
+            $request->session()->put('avatar', $user_login->avatar ?? '');
+            toastr()->success('Đăng nhập thành công!', [], 'Thông báo');
             return response()->json([
                 'success' => true,
                 'message' => 'Đăng nhập thành công!',
-                'redirectUrl' => route('home'),  // Optional: dynamic home route
-            ]);
-
-        } else {
-            return response()->json([
-                'success' => false,
-                'message' => 'Thông tin tài khoản không chính xác!',
+                'redirectUrl' => route('home'),
             ]);
         }
+
+        return response()->json([
+            'success' => false,
+            'message' => 'Thông tin tài khoản không chính xác hoặc chưa được kích hoạt!',
+        ]);
     }
 
-    //Xử lý đăng xuất
     public function logout(Request $request)
     {
-        // Xóa session lưu trữ thông tin người dùng đã đăng nhập
-        $request->session()->forget('username');
-        $request->session()->forget('avatar');
-        $request->session()->forget('userId');
-        toastr()->success("Đăng xuất thành công!",[],'Thông báo');
+        $request->session()->forget(['username', 'avatar', 'userId', 'verified_momo_payments']);
+        $request->session()->regenerateToken();
+        toastr()->success('Đăng xuất thành công!', [], 'Thông báo');
         return redirect()->route('home');
     }
 }

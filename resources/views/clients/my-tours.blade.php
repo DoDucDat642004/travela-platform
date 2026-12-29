@@ -74,7 +74,7 @@
                                     href="{{ route('tour-booked', ['bookingId' => $tour->bookingId, 'checkoutId' => $tour->checkoutId]) }}">{{ $tour->title }}</a>
                             </h5>
                             <div class="truncate-3-lines">
-                                {!! $tour->description !!}
+                                {!! \App\Support\HtmlSanitizer::clean($tour->description) !!}
                             </div>
 
                             <ul class="blog-meta">

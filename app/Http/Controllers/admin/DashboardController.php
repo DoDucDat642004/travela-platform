@@ -34,7 +34,6 @@ class DashboardController extends Controller
         $toursBooked = $this->dashboard->getMostTourBooked();
         $newBooking = $this->dashboard->getNewBooking();
         $revenue = $this->dashboard->getRevenuePerMonth();
-        // dd($revenue);
 
         return view('admin.dashboard', compact('title', 'summary', 'dataDomain', 'paymentStatus','toursBooked','newBooking','revenue'));
     }

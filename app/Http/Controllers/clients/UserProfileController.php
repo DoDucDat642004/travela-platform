@@ -3,15 +3,16 @@
 namespace App\Http\Controllers\clients;
 
 use App\Http\Controllers\Controller;
-use App\Models\clients\User;
+use App\Support\PasswordHashVerifier;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class UserProfileController extends Controller
 {
-
     public function __construct()
     {
-        parent::__construct(); // Gọi constructor của Controller để khởi tạo $user
+        parent::__construct();
     }
 
     public function index()
@@ -19,77 +20,91 @@ class UserProfileController extends Controller
         $title = 'Thông tin cá nhân';
         $userId = $this->getUserId();
         $user = $this->user->getUser($userId);
-        // dd( $userId );
         return view('clients.user-profile', compact('title', 'user'));
     }
 
     public function update(Request $req)
     {
-        $fullName = $req->fullName;
-        $address = $req->address;
-        $email = $req->email;
-        $phone = $req->phone;
+        $validated = $req->validate([
+            'fullName' => 'required|string|max:255',
+            'address' => 'nullable|string|max:255',
+            'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:20',
+        ]);
 
         $dataUpdate = [
-            'fullName' => $fullName,
-            'address' => $address,
-            'email' => $email,
-            'phoneNumber' => $phone
+            'fullName' => $validated['fullName'],
+            'address' => $validated['address'] ?? '',
+            'email' => $validated['email'],
+            'phoneNumber' => $validated['phone'] ?? '',
         ];
 
         $userId = $this->getUserId();
-
         $update = $this->user->updateUser($userId, $dataUpdate);
         if (!$update) {
             return response()->json(['error' => true, 'message' => 'Bạn chưa thay đổi thông tin nào, vui lòng kiểm tra lại!']);
         }
         return response()->json(['success' => true, 'message' => 'Cập nhật thông tin thành công!']);
     }
+
     public function changePassword(Request $req)
     {
         $userId = $this->getUserId();
         $user = $this->user->getUser($userId);
-
-        if (md5($req->oldPass) === $user->password) {
-            $update = $this->user->updateUser($userId, ['password' => md5($req->newPass)]);
-            if (!$update) {
-                return response()->json(['error' => true, 'message' => 'Mật khẩu mới trùng với mật khẩu cũ!']);
-            } else {
-                return response()->json(['success' => true, 'message' => 'Đổi mật khẩu thành công!']);
-
-            }
-        } else {
-            return response()->json(['error' => true, 'message' => 'Mật khẩu cũ không chính xác.'], 500);
+        if (!$user) {
+            return response()->json(['error' => true, 'message' => 'Không tìm thấy người dùng.'], 404);
         }
+
+        $oldPass = (string) $req->input('oldPass', '');
+        $newPass = (string) $req->input('newPass', '');
+        if (strlen($newPass) < 6) {
+            return response()->json(['error' => true, 'message' => 'Mật khẩu mới phải có ít nhất 6 ký tự.'], 422);
+        }
+
+        $verification = PasswordHashVerifier::verify($oldPass, $user->password ?? null);
+        if (!$verification['valid']) {
+            return response()->json(['error' => true, 'message' => 'Mật khẩu cũ không chính xác.'], 400);
+        }
+
+        if (hash_equals($oldPass, $newPass)) {
+            return response()->json(['error' => true, 'message' => 'Mật khẩu mới trùng với mật khẩu cũ!'], 422);
+        }
+
+        $this->user->updateUser($userId, ['password' => Hash::make($newPass)]);
+        return response()->json(['success' => true, 'message' => 'Đổi mật khẩu thành công!']);
     }
 
     public function changeAvatar(Request $req)
     {
         $userId = $this->getUserId();
-
         $req->validate([
-            'avatar' => 'required|image|mimes:jpeg,png,jpg,gif|max:5120', // 5MB
+            'avatar' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
         ]);
 
-        // Lấy tệp ảnh
         $avatar = $req->file('avatar');
+        $extMap = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+        $ext = $extMap[$avatar->getMimeType()] ?? 'jpg';
+        $filename = Str::uuid()->toString() . '.' . $ext;
 
-        // Tạo tên mới cho tệp ảnh
-        $filename = time() . '.' . $avatar->getClientOriginalExtension(); // Tên tệp mới theo thời gian
+        $targetDir = public_path('clients/assets/images/user-profile');
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
 
         $user = $this->user->getUser($userId);
-        if ($user->avatar) {
-            // Đường dẫn đến ảnh cũ
-            $oldAvatarPath = public_path('clients/assets/images/user-profile/' . $user->avatar);
-
-            // Kiểm tra tệp cũ có tồn tại và xóa nếu có
-            if (file_exists($oldAvatarPath)) {
+        if ($user && !empty($user->avatar)) {
+            $oldAvatarPath = $targetDir . DIRECTORY_SEPARATOR . basename($user->avatar);
+            if (is_file($oldAvatarPath)) {
                 unlink($oldAvatarPath);
             }
         }
 
-        // Di chuyển ảnh vào thư mục public/admin/assets/images/user-profile/
-        $avatar->move(public_path('clients/assets/images/user-profile'), $filename);
+        $avatar->move($targetDir, $filename);
         $update = $this->user->updateUser($userId, ['avatar' => $filename]);
         $req->session()->put('avatar', $filename);
         if (!$update) {
@@ -97,5 +112,4 @@ class UserProfileController extends Controller
         }
         return response()->json(['success' => true, 'message' => 'Cập nhật ảnh thành công!']);
     }
-
 }

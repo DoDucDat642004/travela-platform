@@ -46,7 +46,7 @@
                     <label>Người lớn</label>
                     <div class="input__quanlity">
                         <button type="button" class="quantity-btn">-</button>
-                        <input type="number" class="quantity-input" value="1" min="1" id="numAdults"
+                        <input type="number" class="quantity-input" value="{{ $paidAdults ?? 1 }}" min="1" id="numAdults"
                             name="numAdults" data-price-adults="{{ $tour->priceAdult }}" readonly>
                         <button type="button" class="quantity-btn">+</button>
                     </div>
@@ -56,7 +56,7 @@
                     <label>Trẻ em</label>
                     <div class="input__quanlity">
                         <button type="button" class="quantity-btn">-</button>
-                        <input type="number" class="quantity-input" value="0" min="0" id="numChildren"
+                        <input type="number" class="quantity-input" value="{{ $paidChildren ?? 0 }}" min="0" id="numChildren"
                             name="numChildren" data-price-children="{{ $tour->priceChild }}" readonly>
                         <button type="button" class="quantity-btn">+</button>
                     </div>
@@ -92,9 +92,9 @@
                 <input type="radio" name="payment" value="momo-payment" required>
                 <img src="{{ asset('clients/assets/images/booking/thanh-toan-momo.jpg') }}" alt="MoMo">
                 Thanh toán bằng Momo
-                {{-- @if (!is_null($transIdMomo))
+                @if (!empty($transIdMomo))
                     <input type="hidden" name="transactionIdMomo" value="{{ $transIdMomo }}">
-                @endif --}}
+                @endif
             </label>
 
             <input type="hidden" name="payment_hidden" id="payment_hidden">
@@ -150,8 +150,10 @@
 
                 <button type="submit" class="booking-btn btn-submit-booking">Xác Nhận</button>
 
-                {{-- <button id="btn-momo-payment" class="booking-btn" style="display: none;"
-                    data-urlmomo = "#">Thanh toán với Momo <img src="{{ asset('clients/assets/images/booking/icon-thanh-toan-momo.png') }}" alt="" style="width: 10%"></button> --}}
+                @if (empty($transIdMomo))
+                    <button type="button" id="btn-momo-payment" class="booking-btn" style="display:none"
+                        data-urlmomo="{{ route('createMomoPayment') }}">Thanh toán với MoMo</button>
+                @endif
 
             </div>
         </div>

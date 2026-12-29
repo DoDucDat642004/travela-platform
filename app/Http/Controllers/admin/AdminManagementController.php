@@ -5,6 +5,7 @@ namespace App\Http\Controllers\admin;
 use App\Http\Controllers\Controller;
 use App\Models\admin\AdminModel;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class AdminManagementController extends Controller
 {
@@ -14,66 +15,76 @@ class AdminManagementController extends Controller
     {
         $this->admin = new AdminModel();
     }
+
     public function index()
     {
         $title = 'Quản lý Admin';
-
         $admin = $this->admin->getAdmin();
-
         return view('admin.profile-admin', compact('title', 'admin'));
     }
 
     public function updateAdmin(Request $request)
     {
-        $fullName = $request->fullName;
-        $password = $request->password;
-        $email = $request->email;
-        $address = $request->address;
+        $validated = $request->validate([
+            'fullName' => 'required|string|max:100',
+            'email' => 'required|email|max:255',
+            'address' => 'nullable|string|max:255',
+            'password' => 'nullable|string',
+        ]);
 
         $admin = $this->admin->getAdmin();
-        $oldPass = $admin->password;
-
-        if ($password != $oldPass) {
-            $password = md5($password);
+        if (!$admin) {
+            return response()->json(['success' => false, 'message' => 'Không tìm thấy tài khoản quản trị!'], 404);
         }
-        
 
         $dataUpdate = [
-            'fullName' => $fullName,
-            'password' => $password,
-            'email' => $email,
-            'address' => $address
+            'fullName' => $validated['fullName'],
+            'email' => $validated['email'],
+            'address' => $validated['address'] ?? '',
         ];
+
+        $rawPassword = (string) ($validated['password'] ?? '');
+        if ($rawPassword !== '' && $rawPassword !== ($admin->password ?? '')) {
+            $dataUpdate['password'] = Hash::make($rawPassword);
+        }
+
         $update = $this->admin->updateAdmin($dataUpdate);
         $newinfo = $this->admin->getAdmin();
-        if ($update) {
-            return response()->json(
-                [
-                    'success' => true,
-                    'data' => $newinfo
-                ]
-            );
-        } else {
-            return response()->json(['success' => false, 'message' => 'Không có thông tin nào thay đổi!']);
+        if ($newinfo) {
+            unset($newinfo->password);
         }
+
+        if ($update) {
+            return response()->json([
+                'success' => true,
+                'data' => $newinfo,
+            ]);
+        }
+
+        return response()->json(['success' => false, 'message' => 'Không có thông tin nào thay đổi!']);
     }
 
     public function updateAvatar(Request $req)
     {
-        // dd($req->all());
+        $req->validate([
+            'avatarAdmin' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+        ]);
+
         $avatar = $req->file('avatarAdmin');
+        $filename = 'avt_admin.jpg';
+        $targetDir = public_path('admin/assets/images/user-profile');
+        if (!is_dir($targetDir)) {
+            mkdir($targetDir, 0755, true);
+        }
+        $existingPath = $targetDir . DIRECTORY_SEPARATOR . $filename;
+        if (is_file($existingPath)) {
+            unlink($existingPath);
+        }
 
-        // Tạo tên mới cho tệp ảnh
-        $filename = 'avt_admin.jpg'; // Tên tệp mới
-        unlink(public_path('admin/assets/images/user-profile/avt_admin.jpg'));
-
-        // Di chuyển ảnh vào thư mục public/admin/assets/images/user-profile/
-        $update = $avatar->move(public_path('admin/assets/images/user-profile'), $filename);
-
+        $update = $avatar->move($targetDir, $filename);
         if (!$update) {
             return response()->json(['error' => true, 'message' => 'Có vấn đề khi cập nhật ảnh!']);
         }
         return response()->json(['success' => true, 'message' => 'Cập nhật ảnh thành công!']);
     }
-
 }

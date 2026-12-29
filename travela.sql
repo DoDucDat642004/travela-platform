@@ -150,8 +150,8 @@ CREATE TABLE `sessions` (
 -- Dumping data for table `sessions`
 --
 
-INSERT INTO `sessions` (`id`, `user_id`, `ip_address`, `user_agent`, `payload`, `last_activity`) VALUES
-('quVKfrJ0kZVM1BBrbCTGT0cox2x2nLmsr7hMUnv7', NULL, '127.0.0.1', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36', 'YTo4OntzOjY6Il90b2tlbiI7czo0MDoiamtOd2VHdHFCM0pCOXpOTEJpa0N4S3B0b0IxdXZoazFoU2lTaUp3MiI7czo5OiJfcHJldmlvdXMiO2E6MTp7czozOiJ1cmwiO3M6MzU6Imh0dHA6Ly8xMjcuMC4wLjE6ODAwMC9hZG1pbi9jb250YWN0Ijt9czo2OiJfZmxhc2giO2E6Mjp7czozOiJvbGQiO2E6MDp7fXM6MzoibmV3IjthOjA6e319czoxODoiZmxhc2hlcjo6ZW52ZWxvcGVzIjthOjA6e31zOjU6ImFkbWluIjtzOjE6ImEiO3M6ODoidXNlcm5hbWUiO3M6MToiYyI7czo2OiJhdmF0YXIiO3M6MTQ6IjE3NDcxMTEyMzIuanBnIjtzOjY6InVzZXJJZCI7aToxNzt9', 1747157726);
+-- No session or framework account data is distributed.
+
 
 -- --------------------------------------------------------
 
@@ -163,7 +163,7 @@ CREATE TABLE `tbl_admin` (
   `adminId` int(10) NOT NULL,
   `username` varchar(255) NOT NULL,
   `fullname` varchar(50) NOT NULL,
-  `password` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
   `createDate` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
   `address` varchar(255) NOT NULL DEFAULT ''''''
@@ -174,8 +174,8 @@ CREATE TABLE `tbl_admin` (
 --
 
 INSERT INTO `tbl_admin` (`adminId`, `username`, `fullname`, `password`, `email`, `createDate`, `address`) VALUES
-(1, '', 'admin_test', '0192023a7bbd73250516f069df18b500', 'admin_test@example.com', '2025-04-29 04:38:44', '\'\''),
-(3, 'a', 'a', 'e10adc3949ba59abbe56e057f20f883e', 'c@gmail.com', '2025-05-13 17:29:00', '\'\'');
+(1, 'demo-admin-1', 'Demo Admin 1', '', 'admin1@example.test', '2025-04-29 04:38:44', ''),
+(3, 'demo-admin-3', 'Demo Admin 3', '', 'admin3@example.test', '2025-05-13 17:29:00', '');
 
 -- --------------------------------------------------------
 
@@ -187,7 +187,7 @@ CREATE TABLE `tbl_booking` (
   `bookingId` int(11) NOT NULL,
   `tourId` int(11) NOT NULL,
   `userId` int(11) NOT NULL,
-  `bookingDate` date NOT NULL DEFAULT current_timestamp(),
+  `bookingDate` date NOT NULL DEFAULT (CURRENT_DATE),
   `numAdults` int(11) NOT NULL,
   `numChildren` int(11) NOT NULL,
   `totalPrice` int(11) NOT NULL,
@@ -203,12 +203,12 @@ CREATE TABLE `tbl_booking` (
 --
 
 INSERT INTO `tbl_booking` (`bookingId`, `tourId`, `userId`, `bookingDate`, `numAdults`, `numChildren`, `totalPrice`, `bookingStatus`, `fullName`, `email`, `phoneNumber`, `address`) VALUES
-(1, 1, 17, '2025-05-12', 2, 2, 10380000, '', 'a', 'doducdat131@gmail.com', '0123456789', 'HCM City'),
-(2, 1, 17, '2025-05-12', 2, 2, 10380000, 'f', 'a', 'doducdat131@gmail.com', '0123456789', 'HCM City'),
-(3, 1, 17, '2025-05-12', 2, 2, 10380000, 'f', 'a', 'doducdat131@gmail.com', '0123456789', 'HCM City'),
-(4, 1, 17, '2025-05-13', 2, 1, 8880000, 'c', 'c', 'c@gmail.com', '0123456789', 'HCM City'),
-(5, 4, 17, '2025-05-14', 3, 1, 7900000, 'y', 'á', 's@gmail.com', '9079222222', 's'),
-(6, 4, 17, '2025-05-14', 4, 2, 11400000, 'c', 'a', 'c@gmail.com', '1234567890', 'HCM City');
+('1', '1', '17', '2025-05-12', '2', '2', '10380000', '', 'Demo User 17', 'user17@example.test', '0000000000', 'Demo Address'),
+('2', '1', '17', '2025-05-12', '2', '2', '10380000', 'f', 'Demo User 17', 'user17@example.test', '0000000000', 'Demo Address'),
+('3', '1', '17', '2025-05-12', '2', '2', '10380000', 'f', 'Demo User 17', 'user17@example.test', '0000000000', 'Demo Address'),
+('4', '1', '17', '2025-05-13', '2', '1', '8880000', 'c', 'Demo User 17', 'user17@example.test', '0000000000', 'Demo Address'),
+('5', '4', '17', '2025-05-14', '3', '1', '7900000', 'y', 'Demo User 17', 'user17@example.test', '0000000000', 'Demo Address'),
+('6', '4', '17', '2025-05-14', '4', '2', '11400000', 'c', 'Demo User 17', 'user17@example.test', '0000000000', 'Demo Address');
 
 -- --------------------------------------------------------
 
@@ -220,7 +220,7 @@ CREATE TABLE `tbl_checkout` (
   `checkoutId` int(11) NOT NULL,
   `bookingId` int(11) NOT NULL,
   `paymentMethod` varchar(255) NOT NULL,
-  `paymentDate` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+  `paymentDate` timestamp NOT NULL DEFAULT current_timestamp(),
   `amount` double NOT NULL,
   `paymentStatus` varchar(255) NOT NULL,
   `transactionId` varchar(255) DEFAULT NULL
@@ -231,11 +231,11 @@ CREATE TABLE `tbl_checkout` (
 --
 
 INSERT INTO `tbl_checkout` (`checkoutId`, `bookingId`, `paymentMethod`, `paymentDate`, `amount`, `paymentStatus`, `transactionId`) VALUES
-(1, 2, 'office-payment', '2025-05-12 16:23:36', 10380000, 'n', NULL),
-(2, 3, 'office-payment', '2025-05-12 16:28:41', 10380000, 'n', NULL),
-(3, 4, 'office-payment', '2025-05-13 05:06:46', 8880000, 'n', NULL),
-(4, 5, 'office-payment', '2025-05-13 17:26:15', 7900000, 'n', NULL),
-(5, 6, 'office-payment', '2025-05-13 17:33:06', 11400000, 'n', NULL);
+('1', '2', 'office-payment', '2025-05-12 16:23:36', '10380000', 'n', NULL),
+('2', '3', 'office-payment', '2025-05-12 16:28:41', '10380000', 'n', NULL),
+('3', '4', 'office-payment', '2025-05-13 05:06:46', '8880000', 'n', NULL),
+('4', '5', 'office-payment', '2025-05-13 17:26:15', '7900000', 'n', NULL),
+('5', '6', 'office-payment', '2025-05-13 17:33:06', '11400000', 'n', NULL);
 
 -- --------------------------------------------------------
 
@@ -249,7 +249,7 @@ CREATE TABLE `tbl_contact` (
   `phoneNumber` varchar(10) NOT NULL DEFAULT '''''''''''''',
   `email` varchar(255) NOT NULL DEFAULT '''''''''''''',
   `message` text NOT NULL,
-  `replyMessage` text NOT NULL DEFAULT '\'\\\'\\\'\'',
+  `replyMessage` text NOT NULL DEFAULT (''),
   `isReply` enum('y','n') NOT NULL DEFAULT 'n' COMMENT 'y  :yes\r\nno : no'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -258,10 +258,10 @@ CREATE TABLE `tbl_contact` (
 --
 
 INSERT INTO `tbl_contact` (`contactId`, `fullname`, `phoneNumber`, `email`, `message`, `replyMessage`, `isReply`) VALUES
-(1, 'Nguyễn Văn A', '0909123456', 'vana@example.com', 'Tôi cần biết thêm thông tin về tour Đà Lạt.', '', 'n'),
-(2, 'Trần Thị B', '0911222333', 'thib@example.com', 'Làm sao để đặt tour miền Trung?', '', 'y'),
-(3, 'Lê Văn C', '0988777666', 'vanc@example.com', 'Tôi cần hỗ trợ hủy tour đã đặt.', '', 'y'),
-(4, 'Phạm Hồng D', '0321456987', 'hongd@example.com', 'Bạn có tour đi Phú Quốc cuối tuần này không?', 'Chào bạn, hiện chúng tôi còn tour Phú Quốc khởi hành thứ 6.', 'y');
+(1, 'Demo Contact 1', '0000000000', 'contact1@example.test', 'Sample tour inquiry', '', 'n'),
+(2, 'Demo Contact 2', '0000000000', 'contact2@example.test', 'Sample tour inquiry', 'Sample response', 'y'),
+(3, 'Demo Contact 3', '0000000000', 'contact3@example.test', 'Sample tour inquiry', 'Sample response', 'y'),
+(4, 'Demo Contact 4', '0000000000', 'contact4@example.test', 'Sample tour inquiry', 'Sample response', 'y');
 
 -- --------------------------------------------------------
 
@@ -366,13 +366,13 @@ CREATE TABLE `tbl_reviews` (
 --
 
 INSERT INTO `tbl_reviews` (`reviewId`, `tourId`, `userId`, `rating`, `comment`, `timestamp`) VALUES
-(8, 1, 1, 5, 'Tour Quy Nhơn - Eo Gió - Phú Yên mang đến trải ngh...', '2025-05-13 03:53:56'),
-(9, 2, 2, 3, 'Tour Châu Đốc - Miếu Bà Chúa Xứ - Rừng Tràm Trà S...', '2025-05-13 03:53:56'),
-(10, 1, 17, 5, 'Tuyệt vời . Đáng đi', '2025-05-13 03:53:56'),
-(11, 3, 17, 5, 'Quá đẹp, phải đi mới thôi mọi người ơi ^^', '2025-05-13 03:53:56'),
-(12, 3, 17, 3, 'Quá đẹp, phải đi mới thôi mọi người ơi ^^', '2025-05-13 03:53:56'),
-(13, 4, 18, 5, 'Quá đẹp, phải đi mới thôi mọi người ơi ^^', '2025-05-13 03:53:56'),
-(14, 4, 18, 5, 'Tuyệt vời ông mặt trời ngày 25/12/2024', '2025-05-13 03:53:56');
+('8', '1', '1', '5', 'Sample review 8', '2025-05-13 03:53:56'),
+('9', '2', '2', '3', 'Sample review 9', '2025-05-13 03:53:56'),
+('10', '1', '17', '5', 'Sample review 10', '2025-05-13 03:53:56'),
+('11', '3', '17', '5', 'Sample review 11', '2025-05-13 03:53:56'),
+('12', '3', '17', '3', 'Sample review 12', '2025-05-13 03:53:56'),
+('13', '4', '18', '5', 'Sample review 13', '2025-05-13 03:53:56'),
+('14', '4', '18', '5', 'Sample review 14', '2025-05-13 03:53:56');
 
 -- --------------------------------------------------------
 
@@ -426,8 +426,8 @@ CREATE TABLE `tbl_tours` (
   `description` text NOT NULL,
   `reviews` varchar(255) NOT NULL,
   `domain` enum('b','t','n') NOT NULL DEFAULT 'b' COMMENT '''b'' : Bac\r\n''t'' : Trung\r\n''n'' : Nam',
-  `startDate` date NOT NULL DEFAULT current_timestamp(),
-  `endDate` date NOT NULL DEFAULT current_timestamp()
+  `startDate` date NOT NULL DEFAULT (CURRENT_DATE),
+  `endDate` date NOT NULL DEFAULT (CURRENT_DATE)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
@@ -451,15 +451,15 @@ CREATE TABLE `tbl_users` (
   `google_id` varchar(50) NOT NULL,
   `fullname` varchar(255) NOT NULL,
   `username` varchar(50) NOT NULL,
-  `password` varchar(50) NOT NULL,
+  `password` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
   `phoneNumber` varchar(10) DEFAULT '''''',
   `address` varchar(255) DEFAULT '''''',
   `ipAddress` varchar(50) DEFAULT '''''',
   `isActive` enum('y','n') DEFAULT 'n' COMMENT 'y : yes\r\nn : no',
   `status` enum('d','b') DEFAULT NULL COMMENT 'd : deleted\r\nb : baned',
-  `createDate` date NOT NULL DEFAULT current_timestamp(),
-  `updateDate` date NOT NULL DEFAULT current_timestamp(),
+  `createDate` date NOT NULL DEFAULT (CURRENT_DATE),
+  `updateDate` date NOT NULL DEFAULT (CURRENT_DATE),
   `activation_token` varchar(255) DEFAULT NULL,
   `avatar` varchar(255) NOT NULL DEFAULT ''''''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
@@ -469,10 +469,10 @@ CREATE TABLE `tbl_users` (
 --
 
 INSERT INTO `tbl_users` (`userId`, `google_id`, `fullname`, `username`, `password`, `email`, `phoneNumber`, `address`, `ipAddress`, `isActive`, `status`, `createDate`, `updateDate`, `activation_token`, `avatar`) VALUES
-(1, '', 'abc', 'user_test', 'e10adc3949ba59abbe56e057f20f883e', 'user_test@example.com', '0123456789', '123 Test Street', '127.0.0.1', 'y', NULL, '2025-04-29', '2025-04-29', '', 'user_avatar.jpg'),
-(2, '', 'abc', 'a', 'e10adc3949ba59abbe56e057f20f883e', 'b@gmail.com', '\'\'', '\'\'', '\'\'', 'y', 'b', '2025-05-09', '2025-05-09', '', 'user_avatar.jpg'),
-(17, '', 'abc123', 'c', 'e10adc3949ba59abbe56e057f20f883e', 'doducdat131@gmail.com', '000999', 'HCM city', '\'\'', 'y', NULL, '2025-05-10', '2025-05-10', NULL, '1747111232.jpg'),
-(18, '101702765431811132446', 'zx zx', 'user-google-1746945914', '25d55ad283aa400af464c76d713c07ad', 'zx642004@gmail.com', '\'\'', '\'\'', '\'\'', 'y', NULL, '2025-05-11', '2025-05-11', NULL, 'user_avatar.jpg');
+(1, '', 'Demo User 1', 'demo-user-1', '', 'user1@example.test', '0000000000', 'Demo Address', '192.0.2.1', 'n', NULL, '2025-04-29', '2025-04-29', NULL, ''),
+(2, '', 'Demo User 2', 'demo-user-2', '', 'user2@example.test', '0000000000', 'Demo Address', '192.0.2.1', 'n', NULL, '2025-05-09', '2025-05-09', NULL, ''),
+(17, '', 'Demo User 17', 'demo-user-17', '', 'user17@example.test', '0000000000', 'Demo Address', '192.0.2.1', 'n', NULL, '2025-05-10', '2025-05-10', NULL, ''),
+(18, '', 'Demo User 18', 'demo-user-18', '', 'user18@example.test', '0000000000', 'Demo Address', '192.0.2.1', 'n', NULL, '2025-05-11', '2025-05-11', NULL, '');
 
 -- --------------------------------------------------------
 
@@ -495,8 +495,8 @@ CREATE TABLE `users` (
 -- Dumping data for table `users`
 --
 
-INSERT INTO `users` (`id`, `name`, `email`, `email_verified_at`, `password`, `remember_token`, `created_at`, `updated_at`) VALUES
-(1, 'Test User', 'test@example.com', '2025-04-29 05:36:46', '$2y$12$2AIp22J7ZE8R6MZn94n70O5yiyUG.ZPl54pa5ZTp26gFWScNvCpRq', 'NKoKhorPPG', '2025-04-29 05:36:47', '2025-04-29 05:36:47');
+-- No session or framework account data is distributed.
+
 
 --
 -- Indexes for dumped tables

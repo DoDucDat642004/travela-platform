@@ -1,8 +1,5 @@
 $(document).ready(function () {
-    /********************************************
-     * USER MANAGEMENT                          *
-     ********************************************/
-    $("#btn-active").click(function () {
+$("#btn-active").click(function () {
         var button = $(this);
         let dataAttr = button.data("attr");
 
@@ -49,7 +46,6 @@ $(document).ready(function () {
             status: status,
             _token: $('meta[name="csrf-token"]').attr("content"),
         };
-        console.log(formData);
 
         $.ajax({
             type: "POST",
@@ -82,10 +78,7 @@ $(document).ready(function () {
             },
         });
     });
-    /********************************************
-     * TOURS MANAGEMENT                          *
-     ********************************************/
-    if ($("#description").length) {
+if ($("#description").length) {
         CKEDITOR.replace("description");
     }
     $("#start_date, #end_date").datetimepicker({
@@ -98,7 +91,6 @@ $(document).ready(function () {
     var tourIdSendingImage;
     $(document).on("click", ".edit-tour", function (e) {
         e.preventDefault();
-        console.log("edittour-click");
         var tourId = $(this).data("tourid");
         var urlEdit = $(this).data("urledit");
         tourIdSendingImage = tourId;
@@ -116,7 +108,6 @@ $(document).ready(function () {
             },
             success: function (response) {
                 if (response.success) {
-                    console.log(response);
 
                     const tour = response.tour;
                     const images = response.images;
@@ -205,8 +196,6 @@ $(document).ready(function () {
         // Loại bỏ các tên ảnh trùng lặp
         formDataImages = [...new Set(formDataImages)];
 
-        console.log(formDataImages);
-
         // Kiểm tra formDataImages đã chứa đủ ảnh chưa (ít nhất 5 ảnh)
         if (formDataImages.length < 5) {
             toastr.error("Vui lòng tải lên ít nhất 5 ảnh.");
@@ -220,15 +209,11 @@ $(document).ready(function () {
         if (typeof $.fn.smartWizard === "undefined") {
             return;
         }
-        console.log("init_SmartWizard_Edit_Tour");
-        // $("#edit-tour-modal #wizard").smartWizard("goToStep", 1);
 
         $("#edit-tour-modal #wizard").smartWizard({
             onLeaveStep: function (obj, context) {
                 var stepIndex = context.fromStep; // Lấy chỉ số bước hiện tại khi rời khỏi bước
                 var nextStepIndex = context.toStep; // Lấy chỉ số bước tiếp theo
-                console.log("Leaving Step: " + stepIndex);
-                console.log("Next Step: " + nextStepIndex);
 
                 var finishStep1 = true;
                 var finishStep2 = true;
@@ -289,15 +274,9 @@ $(document).ready(function () {
                         images: [],
                         timeline: [],
                     };
-                    console.log("formDataEdit step 1:");
-                    console.log(formDataEdit);
 
                     // Nếu tất cả hợp lệ, cho phép chuyển bước
-                    if (finishStep1) {
-                        return true;
-                    } else {
-                        return false;
-                    }
+                    return finishStep1;
                 }
                 // Kiểm tra bước 2 (ảnh)
                 if (stepIndex === 2) {
@@ -309,13 +288,7 @@ $(document).ready(function () {
 
                     // Thêm ảnh vào formDataEdit
                     formDataEdit.images = formDataImages; // Gán danh sách ảnh cho formDataEdit
-                    console.log("formDataEdit step 2:");
-                    console.log(formDataEdit);
-                    if (finishStep2) {
-                        return true;
-                    } else {
-                        return false;
-                    }
+                    return finishStep2;
                 }
             },
         });
@@ -395,7 +368,6 @@ $(document).ready(function () {
         if ($(`#itinerary-${timelineCounter_edit}`).length) {
             CKEDITOR.replace(`itinerary-${timelineCounter_edit}`);
         }
-        // formDataEdit.timeline.push(itineraryData);
 
         timelineCounter_edit++;
     }
@@ -418,10 +390,6 @@ $(document).ready(function () {
                     });
                 });
 
-                console.log(
-                    "formDataEdit sau khi nhấn hoàn thành:",
-                    formDataEdit
-                );
                 var urlUpdate = $("#timeline-form").attr("action");
 
                 $.ajax({
@@ -444,7 +412,6 @@ $(document).ready(function () {
     });
     // Khi modal đóng
     $("#edit-tour-modal").on("hidden.bs.modal", function () {
-        console.log("close modal");
 
         // Reset SmartWizard về bước đầu tiên
         $("#edit-tour-modal #wizard").smartWizard("goToStep", 1);
@@ -452,7 +419,6 @@ $(document).ready(function () {
         // Kiểm tra nếu Dropzone đã được khởi tạo
         if (Dropzone.forElement("#myDropzone-listTour") !== undefined) {
             // Hủy bỏ Dropzone cũ
-            // $("#myDropzone-listTour .dz-preview").remove();
             Dropzone.forElement("#myDropzone-listTour").destroy();
         }
     });
@@ -485,11 +451,7 @@ $(document).ready(function () {
         });
     });
 
-    /********************************************
-     * ADD TOURS                              *
-     ********************************************/
-
-    let timelineCounter = 1;
+let timelineCounter = 1;
     let maxTimelineDays;
 
     $(document).on("dataUpdated", function (event, daysDifference) {
@@ -498,7 +460,6 @@ $(document).ready(function () {
     // Hàm thêm một timeline entry mới
     function addTimelineEntry() {
         // Kiểm tra nếu số lượng timeline entries đã đạt giới hạn
-        console.log(maxTimelineDays);
 
         if (timelineCounter > maxTimelineDays) {
             toastr.error(`Không thể thêm quá ${maxTimelineDays} ngày.`);
@@ -563,16 +524,11 @@ $(document).ready(function () {
         }
     });
 
-    /********************************************
-     * BOOKING MANAGEMENT                          *
-     ********************************************/
-    $(document).on("click", ".confirm-booking", function (e) {
+$(document).on("click", ".confirm-booking", function (e) {
         e.preventDefault();
 
         const bookingId = $(this).data("bookingid");
         const urlConfirm = $(this).data("urlconfirm");
-        console.log("Booking ID:", bookingId);
-        console.log("urlConfirm:", urlConfirm);
 
         // Thực hiện các hành động khác, ví dụ gọi AJAX
         $.ajax({
@@ -602,8 +558,6 @@ $(document).ready(function () {
 
         const bookingId = $(this).data("bookingid");
         const urlFinish = $(this).data("urlfinish");
-        console.log("Booking ID:", bookingId);
-        console.log("urlFinish:", urlFinish);
 
         // Thực hiện các hành động khác, ví dụ gọi AJAX
         $.ajax({
@@ -629,10 +583,7 @@ $(document).ready(function () {
     });
 
     
-    /********************************************
-     * BOOKING INVOICE                          *
-     ********************************************/
-    $("#send-pdf-btn").click(function () {
+$("#send-pdf-btn").click(function () {
         // Lấy bookingId và email từ button
         const bookingId = $(this).data("bookingid");
         const email = $(this).data("email");
@@ -668,8 +619,6 @@ $(document).ready(function () {
 
         const bookingId = $(this).data("bookingid");
         const urlPaid = $(this).data("urlpaid");
-        console.log("Booking ID:", bookingId);
-        console.log("url:", urlPaid);
 
         // Thực hiện các hành động khác, ví dụ gọi AJAX
         $.ajax({
@@ -693,10 +642,7 @@ $(document).ready(function () {
         });
     });
 
-    /********************************************
-     * CONTACT MANAGEMENT                       *
-     ********************************************/
-    $(".contact-item").click(function (e) {
+$(".contact-item").click(function (e) {
         e.preventDefault();
         $(".mail_view").show();
 
@@ -770,43 +716,7 @@ $(document).ready(function () {
         });
     });
 
-    /********************************************
-     * LOGIN ADMIN                             *
-     ********************************************/
-    $("#formLoginAdmin").on("submit", function (e) {
-        const username = $("#username").val();
-        const password = $("#password").val();
-
-        // Biểu thức chính quy an toàn
-        const sqlInjectionPattern = /['";=\\-]/;
-
-        // Validate username
-        if (sqlInjectionPattern.test(username)) {
-            toastr.error("Tên tài khoản chứa ký tự không hợp lệ!");
-            e.preventDefault(); // Ngăn form submit
-            return false;
-        }
-
-        // Validate password
-        if (sqlInjectionPattern.test(password)) {
-            toastr.error("Mật khẩu chứa ký tự không hợp lệ!");
-            e.preventDefault(); // Ngăn form submit
-            return false;
-        }
-
-        // Đảm bảo mật khẩu có ít nhất 6 ký tự
-        if (password.length < 6) {
-            toastr.error("Mật khẩu phải có ít nhất 6 ký tự!");
-            e.preventDefault(); // Ngăn form submit
-            return false;
-        }
-    });
-
-    /********************************************
-     * ADMIN MANAGEMENT                        *
-     ********************************************/
-
-    $("#formProfileAdmin").on("submit", function (e) {
+$("#formProfileAdmin").on("submit", function (e) {
         e.preventDefault(); 
 
         var name = $("#fullName").val().trim();
@@ -878,9 +788,7 @@ $(document).ready(function () {
             const formData = new FormData();
             formData.append("avatarAdmin", file);
 
-            console.log(formData);
-
-            // // Gửi AJAX đến server
+            // Gửi AJAX đến server
             $.ajax({
                 url: url,
                 type: "POST",
@@ -904,7 +812,4 @@ $(document).ready(function () {
             });
         }
     });
-    /********************************************
-     * DASHBOARD                                  *
-     ********************************************/
 });

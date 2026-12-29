@@ -21,7 +21,6 @@ class ContactManagementController extends Controller
         $title = 'Liên hệ';
 
         $contacts = $this->contact->getContacts();
-        // dd($contacts);
 
         return view('admin.contact', compact('title', 'contacts'));
     }

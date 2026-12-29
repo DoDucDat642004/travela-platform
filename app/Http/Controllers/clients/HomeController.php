@@ -3,12 +3,9 @@
 namespace App\Http\Controllers\clients;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\clients\Home;
 use App\Models\clients\Tours;
 use Illuminate\Support\Facades\Http;
-
-use function PHPUnit\Framework\isEmpty;
 
 class HomeController extends Controller
 {
@@ -54,12 +51,10 @@ class HomeController extends Controller
                 
             }
 
-            // dd($toursPopular);
         }else {
             $toursPopular = $this->tours->toursPopular(6);
         }
 
-        // dd($toursPopular);
         return view('clients.home', compact('title', 'tours', 'toursPopular'));
     }
 

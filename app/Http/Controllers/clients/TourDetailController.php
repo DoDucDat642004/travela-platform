@@ -58,15 +58,12 @@ class TourDetailController extends Controller
         $id_toursRe = $relatedTours;
 
         $tourRecommendations = $this->tours->toursRecommendation($id_toursRe);
-        // dd($tourRecommendations);    
-        // dd($avgStar);
 
         return view('clients.tour-detail', compact('title', 'tourDetail', 'getReviews', 'avgStar', 'countReview', 'checkDisplay','tourRecommendations'));
     }
 
     public function reviews(Request $req)
     {
-        // dd($req);
         $userId = $this->getUserId();
         $tourId = $req->tourId;
         $message = $req->message;

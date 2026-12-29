@@ -19,7 +19,7 @@ class CheckLoggedInClients
         
         if(!$request->session()->has('username'))
         {
-            toastr()->error('Vui lòng đăng nhập để thực hiện.', "Thông báo");
+            toastr()->error('Vui lòng đăng nhập để thực hiện.', [], 'Thông báo');
             return redirect()->route('login');
         }
         return $next($request);

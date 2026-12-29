@@ -33,7 +33,7 @@
     <div class="email-content">
         <h1>Phản hồi từ Quản trị viên Website Travela</h1>
         <p class="message">
-            {!! $messageContent !!}
+            {!! \App\Support\HtmlSanitizer::clean($messageContent) !!}
         </p>
     </div>
 </body>

@@ -131,7 +131,6 @@ class Tours extends Model
             $tour->rating = $this->reviewStats($tour->tourId)->averageRating;
         }
 
-        // dd($queryLog); // In ra log truy vấn nếu cần thiết
         return $tours;
     }
 

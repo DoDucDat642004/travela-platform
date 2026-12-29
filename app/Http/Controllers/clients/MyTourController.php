@@ -46,7 +46,6 @@ class MyTourController extends Controller
 
 
             $toursPopular = $this->tours->toursRecommendation($tourIds);
-            // dd($toursPopular);
         }else {
             $toursPopular = $this->tours->toursPopular(6);
         }

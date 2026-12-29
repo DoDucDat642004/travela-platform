@@ -40,9 +40,11 @@ class BookingModel extends Model
         return $invoice;
     }
 
-    public function updateCheckout($bookingId, $data){
+    public function markCheckoutPaid(int $bookingId): bool
+    {
         return DB::table('tbl_checkout')
-        ->where('bookingId',$bookingId)
-        ->update($data);
+            ->where('bookingId', $bookingId)
+            ->where('paymentStatus', 'n')
+            ->update(['paymentStatus' => 'y', 'paymentDate' => DB::raw('CURRENT_TIMESTAMP')]) > 0;
     }
 }

@@ -7,6 +7,7 @@ use App\Models\clients\Booking;
 use App\Models\clients\Tours;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class TourBookedController extends Controller
 {
@@ -19,63 +20,79 @@ class TourBookedController extends Controller
         $this->tour = new Tours();
         $this->booking = new Booking();
     }
+
     public function index(Request $req)
     {
-        $title = "Tour đã đặt";
+        $title = 'Tour đã đặt';
+        $userId = (int) $this->getUserId();
+        $bookingId = (int) $req->input('bookingId');
+        $checkoutId = (int) $req->input('checkoutId');
 
-        $bookingId = $req->input('bookingId');
-        $checkoutId = $req->input('checkoutId');
         $tour_booked = $this->tour->tourBooked($bookingId, $checkoutId);
-
-        // Check if the tour_booked has valid data before accessing properties
-        if ($tour_booked && $tour_booked->startDate) {
-            $today = Carbon::now();
-
-            $startDate = Carbon::parse($tour_booked->startDate);
-
-            // Calculate the difference in days
-            $diffInDays = $startDate->diffInDays($today);
-
-            // Set 'hide' based on the condition
-            $hide = $diffInDays < 7 ? '' : 'hide';
-
-            if ($this->booking->checkCancelBooking($bookingId, $this->getUserId()) === false) {
-                $hide = 'hide';
-            }
-        } else {
-            $hide = '';
+        if ($tour_booked && (int) $tour_booked->userId !== $userId) {
+            abort(403, 'Bạn không có quyền xem đơn đặt tour này.');
         }
 
-        // dd($tour_booked);
-        return view("clients.tour-booked", compact('title', 'tour_booked', 'hide', 'bookingId'));
+        $hide = 'hide';
+        if ($tour_booked && $tour_booked->startDate) {
+            $today = Carbon::now();
+            $startDate = Carbon::parse($tour_booked->startDate);
+            $diffInDays = $today->diffInDays($startDate, false);
+            $hide = $diffInDays >= 7 ? '' : 'hide';
+
+            if ($this->booking->checkCancelBooking($bookingId, $userId) === false) {
+                $hide = 'hide';
+            }
+        }
+
+        return view('clients.tour-booked', compact('title', 'tour_booked', 'hide', 'bookingId'));
     }
 
     public function cancelBooking(Request $req)
     {
-        $tourId = $req->tourId;
-        $quantityAdults = $req->quantity__adults;
-        $quantityChildren = $req->quantity__children;
-        $bookingId = $req->bookingId;
+        $userId = (int) $this->getUserId();
+        $bookingId = (int) $req->input('bookingId');
 
+        if ($userId <= 0 || $bookingId <= 0) {
+            toastr()->error('Yêu cầu hủy tour không hợp lệ!', [], 'Thông báo');
+            return redirect()->route('home');
+        }
 
-        $tour = $this->tour->getTourDetail($tourId);
-        $currentQuantity = $tour->quantity;
+        $cancelled = DB::transaction(function () use ($bookingId, $userId) {
+            $booking = DB::table('tbl_booking')
+                ->where('bookingId', $bookingId)
+                ->where('userId', $userId)
+                ->lockForUpdate()
+                ->first();
 
-        // Tính toán số lượng trả lại
-        $return_quantity = $quantityAdults + $quantityChildren;
+            if (!$booking || in_array($booking->bookingStatus, ['c', 'f'], true)) {
+                return false;
+            }
 
-        // Cập nhật lại số lượng mới cho tour
-        $newQuantity = $currentQuantity + $return_quantity;
-        $updateQuantity = $this->tour->updateTours($tourId, ['quantity' => $newQuantity]);
+            $updated = DB::table('tbl_booking')
+                ->where('bookingId', $bookingId)
+                ->where('userId', $userId)
+                ->whereNotIn('bookingStatus', ['c', 'f'])
+                ->update(['bookingStatus' => 'c']);
 
-        // Hủy booking
-        $updateBooking = $this->booking->cancelBooking($bookingId);
+            if ($updated !== 1) {
+                return false;
+            }
 
-        if ($updateQuantity && $updateBooking) {
+            $restoreSeats = max(0, (int) $booking->numAdults + (int) $booking->numChildren);
+            if ($restoreSeats > 0) {
+                DB::table('tbl_tours')
+                    ->where('tourId', $booking->tourId)
+                    ->increment('quantity', $restoreSeats);
+            }
+
+            return true;
+        });
+
+        if ($cancelled) {
             toastr()->success('Hủy thành công!', [], 'Thông báo');
-            
-        }else{
-            toastr()->error('Có lỗi xảy ra !', [], 'Thông báo');
+        } else {
+            toastr()->error('Không thể hủy đơn đặt tour này!', [], 'Thông báo');
         }
 
         return redirect()->route('home');

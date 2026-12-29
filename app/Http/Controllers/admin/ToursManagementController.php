@@ -71,11 +71,9 @@ class ToursManagementController extends Controller
             'startDate' => $startDate,
             'endDate' => $endDate
         ];
-        // dd($dataTours);
 
         $createTour = $this->tours->createTours($dataTours);
 
-        // dd($createTour);
         return response()->json([
             'success' => true,
             'message' => 'Tour added successfully!',
@@ -87,19 +85,25 @@ class ToursManagementController extends Controller
     public function addImagesTours(Request $request)
     {
         try {
+            $request->validate([
+                'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+                'tourId' => 'required|integer|min:1',
+            ]);
             $image = $request->file('image');
-            $tourId = $request->tourId;
+            $tourId = (int) $request->tourId;
 
-            // Kiểm tra xem file có hợp lệ không
-            if (!$image->isValid()) {
+            if (!$image || !$image->isValid()) {
                 return response()->json(['success' => false, 'message' => 'Invalid file upload'], 400);
             }
 
-            // Lấy tên gốc của file (không bao gồm đường dẫn)
             $originalName = pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME);
-
-            // Lấy phần mở rộng của file
-            $extension = $image->getClientOriginalExtension();
+            $mimeMap = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/gif' => 'gif',
+                'image/webp' => 'webp',
+            ];
+            $extension = $mimeMap[$image->getMimeType()] ?? 'jpg';
 
             // Tạo tên file mới: [original_name]_[timestamp].[extension]
             $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $originalName) . '_' . time() . '.' . $extension;
@@ -213,19 +217,25 @@ class ToursManagementController extends Controller
     public function uploadTempImagesTours(Request $request)
     {
         try {
+            $request->validate([
+                'image' => 'required|image|mimes:jpeg,png,jpg,gif,webp|max:5120',
+                'tourId' => 'required|integer|min:1',
+            ]);
             $image = $request->file('image');
-            $tourId = $request->tourId;
+            $tourId = (int) $request->tourId;
 
-            // Kiểm tra xem file có hợp lệ không
-            if (!$image->isValid()) {
+            if (!$image || !$image->isValid()) {
                 return response()->json(['success' => false, 'message' => 'Invalid file upload'], 400);
             }
 
-            // Lấy tên gốc của file (không bao gồm đường dẫn)
             $originalName = pathinfo($image->getClientOriginalName(), PATHINFO_FILENAME);
-
-            // Lấy phần mở rộng của file
-            $extension = $image->getClientOriginalExtension();
+            $mimeMap = [
+                'image/jpeg' => 'jpg',
+                'image/png' => 'png',
+                'image/gif' => 'gif',
+                'image/webp' => 'webp',
+            ];
+            $extension = $mimeMap[$image->getMimeType()] ?? 'jpg';
 
             // Tạo tên file mới: [original_name]_[timestamp].[extension]
             $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', $originalName) . '_' . time() . '.' . $extension;

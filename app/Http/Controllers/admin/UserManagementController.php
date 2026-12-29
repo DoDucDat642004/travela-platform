@@ -33,7 +33,6 @@ class UserManagementController extends Controller
             else
                 $user->isActive = 'Chưa kích hoạt';
         }
-        // dd($users);
 
         return view('admin.users', compact('title', 'users'));
     }

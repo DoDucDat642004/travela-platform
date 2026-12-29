@@ -3,19 +3,22 @@
 namespace App\Http\Controllers\clients;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\clients\Login;
 use Exception;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Laravel\Socialite\Facades\Socialite;
 
 class LoginGoogleController extends Controller
 {
     protected $user;
+
     public function __construct()
     {
         $this->user = new Login();
     }
-  
+
     public function redirectToGoogle()
     {
         return Socialite::driver('google')->redirect();
@@ -25,33 +28,41 @@ class LoginGoogleController extends Controller
     {
         try {
             $user = Socialite::driver('google')->stateless()->user();
-            $finduser = $this->user->checkUserExistGoogle($user->id); //Kiểm tra xem thử có id người dùng với email này chưa
-            // dd($finduser);
-            if ($finduser) {
-                session()->put('username', $finduser->username);
-                return redirect()->intended('/');
-            } else {
-                $data_google = [
-                    'google_id' => $user->id,
-                    'fullName' => $user->name,
-                    'username' => 'user-google-' . time(), // Nối thêm timestamp
-                    'password' => md5('12345678'),
-                    'email' => $user->email,
-                    'isActive' => 'y'
-                ];
-                $newUser = $this->user->registerAcount($data_google);
-                // Kiểm tra xem $newUser có hợp lệ không
-                if ($newUser && isset($newUser->username)) {
-                    // Lưu thông tin người dùng mới vào session
-                    session()->put('username', $newUser->username);
-                    return redirect()->intended('/');
-                } else {
-                    // Nếu có lỗi khi đăng ký người dùng mới, xử lý lỗi
-                    return redirect()->back()->with('error', 'Có lỗi xảy ra trong quá trình đăng ký người dùng mới');
-                }
+            if (empty($user->email)) {
+                return redirect()->route('login')->with('error', 'Tài khoản Google không cung cấp email hợp lệ.');
             }
+
+            $finduser = $this->user->checkUserExistGoogle($user->id);
+            if ($finduser) {
+                if (($finduser->isActive ?? 'y') !== 'y' || in_array($finduser->status ?? null, ['b', 'd'], true)) {
+                    return redirect()->route('login')->with('error', 'Tài khoản của bạn đã bị khóa hoặc vô hiệu hóa.');
+                }
+                session()->regenerate();
+                session()->put('username', $finduser->username);
+                session()->put('userId', $finduser->userId);
+                return redirect()->intended('/');
+            }
+
+            $data_google = [
+                'google_id' => $user->id,
+                'fullName' => $user->name ?? '',
+                'username' => 'user-google-' . Str::lower(Str::random(12)),
+                'password' => Hash::make(Str::random(48)),
+                'email' => $user->email,
+                'isActive' => 'y',
+            ];
+            $newUser = $this->user->registerAcount($data_google);
+            if ($newUser && isset($newUser->username)) {
+                session()->regenerate();
+                session()->put('username', $newUser->username);
+                session()->put('userId', $newUser->userId);
+                return redirect()->intended('/');
+            }
+
+            return redirect()->route('login')->with('error', 'Có lỗi xảy ra trong quá trình đăng ký người dùng mới');
         } catch (Exception $e) {
-            dd($e->getMessage());
+            Log::error('Google OAuth callback failed', ['error' => $e->getMessage()]);
+            return redirect()->route('login')->with('error', 'Đăng nhập Google thất bại, vui lòng thử lại.');
         }
     }
 }

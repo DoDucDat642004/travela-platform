@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Models\Clients;
+namespace App\Models\clients;
 
-use Illuminate\Support\Collection;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
 class Home extends Model
-{use HasFactory;
+{
+    use HasFactory;
 
     protected $table = 'tbl_tours';
 

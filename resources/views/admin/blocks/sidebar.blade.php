@@ -46,17 +46,18 @@
         <!-- /menu footer buttons -->
         <div class="sidebar-footer hidden-small">
             <a data-toggle="tooltip" data-placement="top" title="Settings">
-                <span class="glyphicon glyphicon-cog" aria-hidden="true"></span>
+                <span class="fa fa-cog" aria-hidden="true"></span>
             </a>
             <a data-toggle="tooltip" data-placement="top" title="FullScreen">
-                <span class="glyphicon glyphicon-fullscreen" aria-hidden="true"></span>
+                <span class="fa fa-expand" aria-hidden="true"></span>
             </a>
             <a data-toggle="tooltip" data-placement="top" title="Lock">
-                <span class="glyphicon glyphicon-eye-close" aria-hidden="true"></span>
+                <span class="fa fa-eye-slash" aria-hidden="true"></span>
             </a>
-            <a data-toggle="tooltip" data-placement="top" title="Logout" href="{{ route('admin.logout') }}">
-                <span class="glyphicon glyphicon-off" aria-hidden="true"></span>
-            </a>
+            <button type="submit" form="admin-logout" title="Đăng xuất" aria-label="Đăng xuất"
+                    style="width:25%;border:0;padding:7px;background:inherit;color:inherit">
+                <span class="fa fa-power-off" aria-hidden="true"></span>
+            </button>
         </div>
         <!-- /menu footer buttons -->
     </div>
@@ -80,8 +81,12 @@
                     </a>
                     <div class="dropdown-menu dropdown-usermenu pull-right" aria-labelledby="navbarDropdown">
                         <a class="dropdown-item" href="javascript:;"> Thông tin cá nhân</a>
-                        <a class="dropdown-item" href="{{ route('admin.logout') }}"><i
-                                class="fa fa-sign-out pull-right"></i> Đăng xuất</a>
+                        <form id="admin-logout" method="POST" action="{{ route('admin.logout') }}">
+                            @csrf
+                            <button class="dropdown-item" type="submit">
+                                <i class="fa fa-sign-out pull-right"></i> Đăng xuất
+                            </button>
+                        </form>
                     </div>
                 </li>
 

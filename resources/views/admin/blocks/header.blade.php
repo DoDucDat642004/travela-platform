@@ -46,8 +46,8 @@
     <link href="{{ asset('admin/build/css/custom.min.css') }}" rel="stylesheet">
     {{-- datetimepicker  --}}
     <link href="{{ asset('admin/assets/css/jquery.datetimepicker.min.css') }}" rel="stylesheet">
-    <!-- Import CSS for Toastr -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+    <!-- Import CSS for Toastr (local PHPFlasher bundle) -->
+    <link rel="stylesheet" href="{{ asset('vendor/flasher/toastr.min.css') }}" />
     <!-- Dropzone.js -->
     <link href="{{ asset('admin/vendors/dropzone/dist/min/dropzone.min.css') }}" rel="stylesheet" />
     {{-- Custom css by DevDien  --}}

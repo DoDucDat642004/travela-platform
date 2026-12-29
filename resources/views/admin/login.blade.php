@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -21,8 +21,6 @@
 
     <!-- Custom Theme Style -->
     <link href="{{ asset('admin/build/css/custom.min.css') }}" rel="stylesheet">
-        <!-- Import CSS for Toastr -->
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
     {{-- Custom css by DevDien  --}}
     <link href="{{ asset('admin/assets/css/custom-css.css') }}" rel="stylesheet" />
 </head>
@@ -38,11 +36,11 @@
                         @csrf
                         <div>
                             <input type="text" class="form-control" name="username" id="username"
-                                placeholder="Tài khoản" required />
+                                aria-label="Tài khoản" autocomplete="username" placeholder="Tài khoản" required />
                         </div>
                         <div>
                             <input type="password" class="form-control" name="password" id="password"
-                                placeholder="Mật khẩu" required />
+                                aria-label="Mật khẩu" autocomplete="current-password" placeholder="Mật khẩu" required />
                         </div>
                         <div>
                             <button class="btn btn-default submit" type="submit">Đăng nhập</button>
@@ -54,4 +52,5 @@
             </div>
         </div>
     </div>
-    @include('admin.blocks.footer')
+</body>
+</html>
