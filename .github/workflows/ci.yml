@@ -1,0 +1,61 @@
+name: PHP Laravel CI
+
+on:
+  push:
+    branches: ["main", "master", "refactor/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: test-${{ github.run_id }}-${{ github.run_attempt }}
+          MYSQL_ROOT_HOST: "%"
+        ports:
+          - 3306/tcp
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring, dom, fileinfo, pdo_sqlite, pdo_mysql, gd
+          coverage: none
+
+      - name: Audit locked dependencies
+        run: composer audit --locked
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Verify strict PSR-4 class loading
+        run: composer dump-autoload --strict-psr --optimize
+
+      - name: Configure test environment
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Run PHPUnit test suite
+        run: ./vendor/bin/phpunit
+
+      - name: Check MySQL schema and payment dates
+        env:
+          MYSQL_TEST_PORT: ${{ job.services.mysql.ports['3306'] }}
+          MYSQL_TEST_PASSWORD: test-${{ github.run_id }}-${{ github.run_attempt }}
+        run: ./vendor/bin/phpunit tests/Integration/MySqlDashboardTest.php
