@@ -2,7 +2,7 @@
 
 [![PHP Laravel CI](https://github.com/DoDucDat642004/travela-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/DoDucDat642004/travela-platform/actions/workflows/ci.yml)
 
-Full-stack travel discovery and tour booking web application built on **PHP 8.2+** and **Laravel 12**, featuring tour search and filtering, transactional seat reservation, HMAC-verified **MoMo** e-wallet checkout, user booking management, an administrative back office, and an optional companion RAG travel assistant ([travela-rag-assistant](https://github.com/DoDucDat642004/travela-rag-assistant)).
+Full-stack travel discovery and tour booking platform built on **PHP 8.2+ / Laravel 12** with an integrated local **RAG travel assistant** ([`rag-assistant/`](rag-assistant/README.md)), featuring tour search and filtering, transactional seat reservation, HMAC-verified **MoMo** e-wallet checkout, user booking management, and an administrative back office.
 
 ## Key Engineering & Security Guarantees
 
@@ -66,13 +66,13 @@ The dashboard groups paid receipts by payment month across all years. Apply the 
 
 Both customer and admin logout endpoints require POST with a CSRF token. Each endpoint signs out only its own role.
 
-## Connected RAG Microservice ([travela-rag-assistant](https://github.com/DoDucDat642004/travela-rag-assistant))
+## Integrated RAG Microservice ([`rag-assistant/`](rag-assistant/README.md))
 
-Travela pairs with the standalone Python FastAPI + Chroma + Ollama microservice ([travela-rag-assistant](https://github.com/DoDucDat642004/travela-rag-assistant)) while keeping PHP web transactions and Python LLM dependencies decoupled:
+The Python FastAPI + Chroma + Ollama microservice lives inside [`rag-assistant/`](rag-assistant/README.md) so PHP web transactions and Python LLM dependencies stay decoupled within one repository:
 
 - **Shared `tbl_tours` Catalog Contract**: The RAG service reads the 14-column `tbl_tours` schema (`tourId`, `title`, `time`, `quantity`, `priceAdult`, `priceChild`, `duration`, `destination`, `availability`, `description`, `reviews`, `domain`, `startDate`, `endDate`), filters active tours (`availability = 1 AND endDate >= CURDATE()`), and upserts deterministic Chroma IDs (`mysql-tour-<tourId>`) with automatic cache-generation invalidation.
 - **Versioned HTTP API v1**: `GET /health` (`status`, `api_version: "1"`, `ollama_model`, `sync_generation`) and `POST /chat` (`{"query": "..."}` -> `{"api_version": "1", "response": "...", "cached": false}`).
-- **Widget Wiring**: Run the RAG API on a dedicated port (`127.0.0.1:8001`) with `CORS_ALLOW_ORIGINS` set to the Laravel web origin (`localhost:8000` or your HTTPS domain) and set `window.CHATBOT_API_BASE` before loading `chatbot.js`.
+- **Quick Start & CI**: See [`rag-assistant/README.md`](rag-assistant/README.md) for local setup (`cd rag-assistant && uvicorn app:app --host 127.0.0.1 --port 8001` with `CORS_ALLOW_ORIGINS` set to your Laravel origin). Both the PHP Laravel suite and the **8/8** Python offline suite run automatically in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## Security & Audit Notes
 
