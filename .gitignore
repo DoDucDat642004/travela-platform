@@ -1,6 +1,7 @@
 /.phpunit.cache
 /node_modules
 /public/build
+/public/vendor/flasher/
 /public/hot
 /public/storage
 /storage/*.key
@@ -21,3 +22,18 @@ yarn-error.log
 /.nova
 /.vscode
 /.zed
+
+# Local development files
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+!.env.*.example
+!.env.*.sample
+!.env.*.template
+
+# Generated IDE autocomplete
+/_ide_helper.php
