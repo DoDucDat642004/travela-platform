@@ -1,6 +1,8 @@
-# Travela Platform (`PHP-Laravel` / `travela-platform`)
+# Travela Platform (`travela-platform`)
 
-Full-stack travel discovery and tour booking web application built on **PHP 8.2+** and **Laravel 12**, featuring tour search and filtering, transactional seat reservation, HMAC-verified **MoMo** e-wallet checkout, user booking management, an administrative back office, and an optional companion RAG travel assistant (`ChatBotLLM` / `travela-rag-assistant`).
+[![PHP Laravel CI](https://github.com/DoDucDat642004/travela-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/DoDucDat642004/travela-platform/actions/workflows/ci.yml)
+
+Full-stack travel discovery and tour booking web application built on **PHP 8.2+** and **Laravel 12**, featuring tour search and filtering, transactional seat reservation, HMAC-verified **MoMo** e-wallet checkout, user booking management, an administrative back office, and an optional companion RAG travel assistant ([travela-rag-assistant](https://github.com/DoDucDat642004/travela-rag-assistant)).
 
 ## Key Engineering & Security Guarantees
 
@@ -18,6 +20,8 @@ Full-stack travel discovery and tour booking web application built on **PHP 8.2+
 Requires **PHP 8.2+**, **Composer**, **Node.js**, and MySQL/MariaDB (or SQLite for local testing):
 
 ```bash
+git clone https://github.com/DoDucDat642004/travela-platform.git
+cd travela-platform
 composer install
 npm install
 cp .env.example .env
@@ -62,9 +66,9 @@ The dashboard groups paid receipts by payment month across all years. Apply the 
 
 Both customer and admin logout endpoints require POST with a CSRF token. Each endpoint signs out only its own role.
 
-## Connected RAG Microservice (`ChatBotLLM` / `travela-rag-assistant`)
+## Connected RAG Microservice ([travela-rag-assistant](https://github.com/DoDucDat642004/travela-rag-assistant))
 
-Travela pairs with the standalone Python FastAPI + Chroma + Ollama microservice (`ChatBotLLM`, target repository name `travela-rag-assistant`) while keeping PHP web transactions and Python LLM dependencies decoupled:
+Travela pairs with the standalone Python FastAPI + Chroma + Ollama microservice ([travela-rag-assistant](https://github.com/DoDucDat642004/travela-rag-assistant)) while keeping PHP web transactions and Python LLM dependencies decoupled:
 
 - **Shared `tbl_tours` Catalog Contract**: The RAG service reads the 14-column `tbl_tours` schema (`tourId`, `title`, `time`, `quantity`, `priceAdult`, `priceChild`, `duration`, `destination`, `availability`, `description`, `reviews`, `domain`, `startDate`, `endDate`), filters active tours (`availability = 1 AND endDate >= CURDATE()`), and upserts deterministic Chroma IDs (`mysql-tour-<tourId>`) with automatic cache-generation invalidation.
 - **Versioned HTTP API v1**: `GET /health` (`status`, `api_version: "1"`, `ollama_model`, `sync_generation`) and `POST /chat` (`{"query": "..."}` -> `{"api_version": "1", "response": "...", "cached": false}`).
@@ -72,6 +76,6 @@ Travela pairs with the standalone Python FastAPI + Chroma + Ollama microservice 
 
 ## Security & Audit Notes
 
-- Previously hardcoded MoMo sandbox keys were removed from tracked source files; rotate or revoke any historical keys prior to public release.
+- Historical MoMo sandbox literals were purged from Git commit history via `git filter-repo` and replaced with environment-backed `config('services.momo.*')` settings.
 - Four generic API-key pattern matches flagged by Gitleaks inside vendored minified libraries (`dataTables.keyTable.min.js`, `echarts*.min.js`) were audited and confirmed as benign vendor code.
 - `_ide_helper.php` is untracked and gitignored (`php artisan ide-helper:generate` locally if needed).
