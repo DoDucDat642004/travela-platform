@@ -1,61 +1,77 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Travela Platform (`PHP-Laravel` / `travela-platform`)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Full-stack travel discovery and tour booking web application built on **PHP 8.2+** and **Laravel 12**, featuring tour search and filtering, transactional seat reservation, HMAC-verified **MoMo** e-wallet checkout, user booking management, an administrative back office, and an optional companion RAG travel assistant (`ChatBotLLM` / `travela-rag-assistant`).
 
-## About Laravel
+## Key Engineering & Security Guarantees
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **Case-Sensitive Linux PSR-4 Compliance**: Standardized lowercase `App\Models\clients\*` and `App\Http\Controllers\clients\*` namespaces verified via `composer dump-autoload --strict-psr --optimize`.
+- **Transactional Server-Priced Bookings (`BookingController.php`, `TourBookedController.php`)**:
+  - Computes booking totals strictly from database `priceAdult` / `priceChild` values inside `DB::transaction`, atomically decrements available tour seats (`where('quantity', '>=', $totalGuests)->decrement(...)`) to prevent overbooking, and initializes `paymentStatus = 'n'` until payment is cryptographically confirmed.
+  - Protects profile, password, avatar, booking, and cancellation routes behind `checkLoginClient` session middleware, enforces booking ownership on cancellation, and restores tour capacity at most once per cancelled booking.
+- **HMAC-SHA256 MoMo Verification**: Validates signed MoMo return callbacks against `MOMO_ACCESS_KEY` and `MOMO_SECRET_KEY` and records verified receipts in the `momo_payments` ledger before marking checkout `paymentStatus = 'y'`.
+- **Bcrypt Authentication & Legacy MD5 Migration (`PasswordHashVerifier.php`)**:
+  - Hashes all new customer, Google-auth, and admin passwords with `Hash::make` (`bcrypt`), enforces active/non-banned account status and session regeneration on login, and transparently upgrades legacy 32-character MD5 hashes to `bcrypt` upon successful authentication.
+- **XSS & Upload Hardening**: Rich tour/blog HTML rendered in Blade templates is filtered through `App\Support\HtmlSanitizer::clean`, and admin tour/avatar uploads validate image MIME types and extensions.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Local Setup & Database Migrations
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Requires **PHP 8.2+**, **Composer**, **Node.js**, and MySQL/MariaDB (or SQLite for local testing):
 
-## Learning Laravel
+```bash
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Composer publishes PHPFlasher assets to `public/vendor/flasher` during autoload generation. If installation skipped scripts, run `php artisan package:discover` and `php artisan flasher:install --no-interaction` before serving pages.
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+Use a new local database for the demo. The dump selects `travela` and includes synthetic users, bookings and reviews. Demo accounts have no usable passwords. Provision an administrator locally before signing in. Never commit live data or a populated session table.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Import the baseline schema (`travela.sql`) if starting from the legacy dump, then run the Laravel migrations (including password-column widening to `varchar(255)` for `bcrypt` and the `momo_payments` receipt ledger):
 
-## Laravel Sponsors
+```bash
+php artisan migrate
+# If upgrading an existing travela.sql database selectively:
+php artisan migrate --path=database/migrations/2026_12_29_000001_widen_password_columns_for_bcrypt.php
+php artisan migrate --path=database/migrations/2026_12_29_000002_create_momo_payments.php
+php artisan migrate --path=database/migrations/2026_12_29_000003_preserve_checkout_payment_date.php
+```
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Configure `MOMO_ENDPOINT`, `MOMO_PARTNER_CODE`, `MOMO_ACCESS_KEY`, `MOMO_SECRET_KEY`, `MOMO_REDIRECT_URL`, and `MOMO_IPN_URL` in `.env` using authorized sandbox credentials, then start the development servers:
 
-### Premium Partners
+```bash
+npm run dev
+php artisan serve
+```
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development/)**
-- **[Active Logic](https://activelogic.com)**
+## Automated Verification & CI
 
-## Contributing
+The PHPUnit 11 suite runs against an isolated in-memory SQLite schema and works out-of-the-box on fresh clones even without a `.env` file:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+composer dump-autoload --strict-psr --optimize
+./vendor/bin/phpunit --testdox
+```
 
-## Code of Conduct
+The [CI workflow](.github/workflows/ci.yml) runs Composer audit and PHPUnit. The suite covers booking, authentication, MoMo receipts, HTML sanitization, and one-time logout notifications. Booking fixtures require SQLite in memory and stop before resetting tables if a different database is selected.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+The MySQL 8.4 integration check requires pdo_mysql and a disposable local MySQL instance. Set `MYSQL_TEST_PORT` and `MYSQL_TEST_PASSWORD` for that instance and run `./vendor/bin/phpunit tests/Integration/MySqlDashboardTest.php`. The test uses a randomly named database, imports table definitions only and drops its own database afterward.
 
-## Security Vulnerabilities
+The dashboard groups paid receipts by payment month across all years. Apply the payment date migration before enabling the new receipt flow. It prevents later metadata edits from moving receipts to another month. Previously overwritten dates cannot be recovered from this table alone.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Both customer and admin logout endpoints require POST with a CSRF token. Each endpoint signs out only its own role.
 
-## License
+## Connected RAG Microservice (`ChatBotLLM` / `travela-rag-assistant`)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Travela pairs with the standalone Python FastAPI + Chroma + Ollama microservice (`ChatBotLLM`, target repository name `travela-rag-assistant`) while keeping PHP web transactions and Python LLM dependencies decoupled:
+
+- **Shared `tbl_tours` Catalog Contract**: The RAG service reads the 14-column `tbl_tours` schema (`tourId`, `title`, `time`, `quantity`, `priceAdult`, `priceChild`, `duration`, `destination`, `availability`, `description`, `reviews`, `domain`, `startDate`, `endDate`), filters active tours (`availability = 1 AND endDate >= CURDATE()`), and upserts deterministic Chroma IDs (`mysql-tour-<tourId>`) with automatic cache-generation invalidation.
+- **Versioned HTTP API v1**: `GET /health` (`status`, `api_version: "1"`, `ollama_model`, `sync_generation`) and `POST /chat` (`{"query": "..."}` -> `{"api_version": "1", "response": "...", "cached": false}`).
+- **Widget Wiring**: Run the RAG API on a dedicated port (`127.0.0.1:8001`) with `CORS_ALLOW_ORIGINS` set to the Laravel web origin (`localhost:8000` or your HTTPS domain) and set `window.CHATBOT_API_BASE` before loading `chatbot.js`.
+
+## Security & Audit Notes
+
+- Previously hardcoded MoMo sandbox keys were removed from tracked source files; rotate or revoke any historical keys prior to public release.
+- Four generic API-key pattern matches flagged by Gitleaks inside vendored minified libraries (`dataTables.keyTable.min.js`, `echarts*.min.js`) were audited and confirmed as benign vendor code.
+- `_ide_helper.php` is untracked and gitignored (`php artisan ide-helper:generate` locally if needed).
