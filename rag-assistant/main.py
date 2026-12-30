@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import threading
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any, Dict
 
 DATA_PATH = os.environ.get("DATA_PATH", "data.txt")
@@ -66,23 +67,21 @@ def get_runtime() -> Dict[str, Any]:
         if _RUNTIME_INSTANCE is not None:
             return _RUNTIME_INSTANCE
 
-        from langchain.prompts import PromptTemplate
-        from langchain.text_splitter import RecursiveCharacterTextSplitter
-        from langchain_community.document_loaders import TextLoader
-        from langchain_community.vectorstores import Chroma
+        from langchain_core.prompts import PromptTemplate
+        from langchain_text_splitters import RecursiveCharacterTextSplitter
+        from langchain_chroma import Chroma
         from langchain_huggingface import HuggingFaceEmbeddings
         from langchain_ollama import OllamaLLM as Ollama
 
         embedding_model = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
         llm = Ollama(model=OLLAMA_MODEL)
 
-        if os.path.exists(DB_DIR):
+        if os.path.isfile(os.path.join(DB_DIR, "chroma.sqlite3")):
             db = Chroma(persist_directory=DB_DIR, embedding_function=embedding_model)
         else:
-            loader = TextLoader(DATA_PATH, encoding="utf-8")
-            documents = loader.load()
+            text = Path(DATA_PATH).read_text(encoding="utf-8")
             text_splitter = RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=50)
-            docs = text_splitter.split_documents(documents)
+            docs = text_splitter.create_documents([text], metadatas=[{"source": DATA_PATH}])
             db = Chroma.from_documents(docs, embedding_model, persist_directory=DB_DIR)
 
         prompt_template = PromptTemplate(

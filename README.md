@@ -72,7 +72,7 @@ The Python FastAPI + Chroma + Ollama microservice lives inside [`rag-assistant/`
 
 - **Shared `tbl_tours` Catalog Contract**: The RAG service reads the 14-column `tbl_tours` schema (`tourId`, `title`, `time`, `quantity`, `priceAdult`, `priceChild`, `duration`, `destination`, `availability`, `description`, `reviews`, `domain`, `startDate`, `endDate`), filters active tours (`availability = 1 AND endDate >= CURDATE()`), and upserts deterministic Chroma IDs (`mysql-tour-<tourId>`) with automatic cache-generation invalidation.
 - **Versioned HTTP API v1**: `GET /health` (`status`, `api_version: "1"`, `ollama_model`, `sync_generation`) and `POST /chat` (`{"query": "..."}` -> `{"api_version": "1", "response": "...", "cached": false}`).
-- **Quick Start & CI**: See [`rag-assistant/README.md`](rag-assistant/README.md) for local setup (`cd rag-assistant && uvicorn app:app --host 127.0.0.1 --port 8001` with `CORS_ALLOW_ORIGINS` set to your Laravel origin). Both the PHP Laravel suite and the **8/8** Python offline suite run automatically in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
+- **Quick Start & CI**: See [`rag-assistant/README.md`](rag-assistant/README.md) for local setup (`cd rag-assistant && uvicorn app:app --host 127.0.0.1 --port 8001` with `CORS_ALLOW_ORIGINS` set to your Laravel origin). Both the PHP Laravel suite and the **9/9** Python offline suite run automatically in [`.github/workflows/ci.yml`](.github/workflows/ci.yml).
 
 ## Security & Audit Notes
 

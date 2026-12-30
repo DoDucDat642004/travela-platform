@@ -40,6 +40,8 @@ Local retrieval-augmented generation (RAG) travel microservice bundled inside **
 
 ## Setup, Run & Automated Tests
 
+Use Python 3.11 and a fresh virtual environment. The assistant now imports the LangChain 1.x integration packages directly. Back up any existing Chroma directory before opening it with a newer client. For a clean trial, point DB_DIR to a separate empty directory. The catalog test uses a temporary store and deterministic embeddings, so it needs neither a model download nor a running Ollama server.
+
 ```bash
 git clone https://github.com/DoDucDat642004/travela-platform.git
 cd travela-platform/rag-assistant
@@ -48,7 +50,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
 
-# Run the 8-test offline security, API v1, tbl_tours schema, Chroma sync, and DOM XSS suite
+# Run the 9-test offline security, API v1, tbl_tours schema, Chroma sync, and DOM XSS suite
 pytest -q
 
 # Pull your local Ollama model and launch the API
@@ -56,4 +58,4 @@ ollama pull llama3.2
 uvicorn app:app --host 127.0.0.1 --port 8001
 ```
 
-Automated linting and the **8/8** test suite run in the `rag-assistant-tests` job of [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml).
+Automated linting and the **9/9** test suite run in the `rag-assistant-tests` job of [`../.github/workflows/ci.yml`](../.github/workflows/ci.yml).
