@@ -14,23 +14,19 @@ class Tours extends Model
 
     protected $table = 'tbl_tours';
 
-    //Lấy tất cả tours
     public function getAllTours($perPage = 9)
     {
 
         $allTours = DB::table($this->table)->where('availability', 1)->paginate($perPage);
         foreach ($allTours as $tour) {
-            // Lấy danh sách hình ảnh thuộc về tour
             $tour->images = DB::table('tbl_images')
                 ->where('tourId', $tour->tourId)
                 ->pluck('imageUrl');
-            // Lấy số lượng đánh giá và số sao trung bình của tour
             $tour->rating = $this->reviewStats($tour->tourId)->averageRating;
         }
 
         return $allTours;
     }
-    //Lấy chi tiết tour
     public function getTourDetail($id)
     {
         $getTourDetail = DB::table($this->table)
@@ -38,13 +34,11 @@ class Tours extends Model
             ->first();
 
         if ($getTourDetail) {
-            // Lấy danh sách hình ảnh thuộc về tour
             $getTourDetail->images = DB::table('tbl_images')
                 ->where('tourId', $getTourDetail->tourId)
                 ->limit(5)
                 ->pluck('imageUrl');
 
-            // Lấy danh sách timeline thuộc về tour
             $getTourDetail->timeline = DB::table('tbl_timeline')
                 ->where('tourId', $getTourDetail->tourId)
                 ->get();
@@ -54,7 +48,6 @@ class Tours extends Model
         return $getTourDetail;
     }
 
-    //Lấy khu vực đến Bắc - Trung - Nam
     function getDomain()
     {
         return DB::table($this->table)
@@ -70,7 +63,6 @@ class Tours extends Model
     {
         DB::enableQueryLog();
 
-        // Khởi tạo truy vấn với bảng tours
         $getTours = DB::table($this->table)
             ->leftJoin('tbl_reviews', 'tbl_tours.tourId', '=', 'tbl_reviews.tourId') // Join với bảng reviews
             ->select(
@@ -123,7 +115,6 @@ class Tours extends Model
         // In ra câu lệnh SQL đã ghi lại (nếu cần thiết)
         $queryLog = DB::getQueryLog();
 
-        // Lấy danh sách hình ảnh cho mỗi tour
         foreach ($tours as $tour) {
             $tour->images = DB::table('tbl_images')
                 ->where('tourId', $tour->tourId)
@@ -143,7 +134,6 @@ class Tours extends Model
         return $update;
     }
 
-    //Lấy detail tour đã đặt
     public function tourBooked($bookingId, $checkoutId)
     {
         $booked = DB::table($this->table)
@@ -163,7 +153,6 @@ class Tours extends Model
         return DB::table('tbl_reviews')->insert($data);
     }
 
-    //Lấy danh sách nội dung reviews 
     public function getReviews($id)
     {
         $getReviews = DB::table('tbl_reviews')
@@ -176,7 +165,6 @@ class Tours extends Model
         return $getReviews;
     }
 
-    //Lấy số lượng đánh giá và số sao trung bình của tour
     public function reviewStats($id)
     {
         $reviewStats = DB::table('tbl_reviews')
@@ -187,7 +175,6 @@ class Tours extends Model
         return $reviewStats;
     }
 
-    //Kiểm tra xem người dùng đã đánh giá tour này hay chưa?
 
     public function checkReviewExist($tourId, $userId)
     {
@@ -203,12 +190,10 @@ class Tours extends Model
         $tours = DB::table($this->table);
 
 
-        // Thêm điều kiện cho destination với LIKE
         if (!empty($data['destination'])) {
             $tours->where('destination', 'LIKE', '%' . $data['destination'] . '%');
         }
 
-        // Thêm điều kiện cho startDate và endDate nếu cần so sánh
         if (!empty($data['startDate'])) {
             $tours->whereDate('startDate', '>=', $data['startDate']);
         }
@@ -216,7 +201,6 @@ class Tours extends Model
             $tours->whereDate('endDate', '<=', $data['endDate']);
         }
 
-        // Thêm điều kiện tìm kiếm với LIKE cho title, time và description
         if (!empty($data['keyword'])) {
             $tours->where(function ($query) use ($data) {
                 $query->where('title', 'LIKE', '%' . $data['keyword'] . '%')
@@ -230,11 +214,9 @@ class Tours extends Model
         $tours = $tours->limit(12)->get();
 
         foreach ($tours as $tour) {
-            // Lấy danh sách hình ảnh thuộc về tour
             $tour->images = DB::table('tbl_images')
                 ->where('tourId', $tour->tourId)
                 ->pluck('imageUrl');
-            // Lấy số lượng đánh giá và số sao trung bình của tour
             $tour->rating = $this->reviewStats($tour->tourId)->averageRating;
         }
         return $tours;
@@ -255,11 +237,9 @@ class Tours extends Model
             ->orderByRaw("FIELD(tourId, " . implode(',', array_map('intval', $ids)) . ")") // Chuyển tất cả các giá trị sang kiểu int và giữ thứ tự
             ->get();
         foreach ($toursRecom as $tour) {
-            // Lấy danh sách hình ảnh thuộc về tour
             $tour->images = DB::table('tbl_images')
                 ->where('tourId', $tour->tourId)
                 ->pluck('imageUrl');
-            // Lấy số lượng đánh giá và số sao trung bình của tour
             $tour->rating = $this->reviewStats($tour->tourId)->averageRating;
         }
 
@@ -299,11 +279,9 @@ class Tours extends Model
 
 
         foreach ($toursPopular as $tour) {
-            // Lấy danh sách hình ảnh thuộc về tour
             $tour->images = DB::table('tbl_images')
                 ->where('tourId', $tour->tourId)
                 ->pluck('imageUrl');
-            // Lấy số lượng đánh giá và số sao trung bình của tour
             $tour->rating = $this->reviewStats($tour->tourId)->averageRating;
         }
         return $toursPopular;
@@ -324,11 +302,9 @@ class Tours extends Model
             ->orderByRaw("FIELD(tourId, " . implode(',', array_map('intval', $ids)) . ")") // Chuyển tất cả các giá trị sang kiểu int và giữ thứ tự
             ->get();
         foreach ($tourSearch as $tour) {
-            // Lấy danh sách hình ảnh thuộc về tour
             $tour->images = DB::table('tbl_images')
                 ->where('tourId', $tour->tourId)
                 ->pluck('imageUrl');
-            // Lấy số lượng đánh giá và số sao trung bình của tour
             $tour->rating = $this->reviewStats($tour->tourId)->averageRating;
         }
 

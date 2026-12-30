@@ -48,14 +48,12 @@ class ToursModel extends Model
     }
     public function deleteTour($tourId)
     {
-        // Xóa các dữ liệu liên quan trong bảng 'tbl_timeline' và 'tbl_images'
         $deleteTimeLine = DB::table('tbl_timeline')->where('tourId', $tourId)->delete();
         $deleteImages = DB::table('tbl_images')->where('tourId', $tourId)->delete();
 
         if ($deleteTimeLine && $deleteImages) {
             $deleteTour = DB::table($this->table)->where('tourId', $tourId)->delete();
 
-            // Trả về kết quả xóa tour
             if ($deleteTour) {
                 return ['success' => true, 'message' => 'Tour đã được xóa thành công.'];
             } else {

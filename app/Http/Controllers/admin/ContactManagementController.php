@@ -30,7 +30,6 @@ class ContactManagementController extends Controller
         $contactId = $request->contactId;
         $emailReply = $request->email;
         $messageContent = $request->message;
-        // Kiểm tra xem message có phải là chuỗi
         if (is_object($messageContent)) {
             $messageContent = (string) $messageContent; // Chuyển đối tượng thành chuỗi nếu cần
         }
@@ -39,7 +38,6 @@ class ContactManagementController extends Controller
                 $message->to($emailReply)
                     ->subject('Phản hồi liên lệ của khách hàng');
             });
-            // Cập nhật trạng thái
             $dataUpdate = [
                 'isReply' => 'y'
             ];

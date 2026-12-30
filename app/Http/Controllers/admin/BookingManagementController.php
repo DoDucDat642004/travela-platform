@@ -144,7 +144,6 @@ class BookingManagementController extends Controller
 
     private function updateHideBooking($list_booking)
     {
-        // Lấy ngày hiện tại
         $currentDate = date('Y-m-d');
 
         foreach ($list_booking as $booking) {

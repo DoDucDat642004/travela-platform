@@ -37,7 +37,6 @@ class TourDetailController extends Controller
         }
 
         
-        // Gọi API Python để lấy danh sách tour liên quan
         try {
             $apiUrl = 'http://127.0.0.1:5555/api/tour-recommendations';
             $response = Http::get($apiUrl, [
@@ -89,7 +88,6 @@ class TourDetailController extends Controller
         $avgStar = round($reviewStats->averageRating);
         $countReview = $reviewStats->reviewCount;
 
-        // Trả về phản hồi thành công
         return response()->json([
             'success' => true,
             'message' => 'Đánh giá của bạn đã được gửi thành công!',

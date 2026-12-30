@@ -37,3 +37,7 @@ Thumbs.db
 
 # Generated IDE autocomplete
 /_ide_helper.php
+
+# Python gate cache
+__pycache__/
+*.py[cod]

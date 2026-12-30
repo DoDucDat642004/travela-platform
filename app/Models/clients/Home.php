@@ -14,14 +14,12 @@ class Home extends Model
 
     public function getHomeTours()
     {
-        // Lấy thông tin tour
         $tours = DB::table($this->table)
             ->where('availability', 1)
             ->take(8)
             ->get();
 
         foreach ($tours as $tour) {
-            // Lấy danh sách hình ảnh thuộc về tour
             $tour->images = DB::table('tbl_images')
                 ->where('tourId', $tour->tourId)
                 ->pluck('imageUrl');

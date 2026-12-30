@@ -122,10 +122,8 @@ class ToursManagementController extends Controller
                 'description' => $originalName
             ];
 
-            // Lưu thông tin vào cơ sở dữ liệu
             $uploadImage = $this->tours->uploadImages($dataUpload);
 
-            // Kiểm tra kết quả lưu trữ
             if ($uploadImage) {
                 return response()->json([
                     'success' => true,
@@ -156,7 +154,6 @@ class ToursManagementController extends Controller
             if (preg_match('/^day-(\d+)$/', $key, $matches)) {
                 $dayNumber = $matches[1]; // Lấy số ngày (X) từ `day-X`
 
-                // Tìm `itinerary-X` tương ứng
                 $itineraryKey = "itinerary-{$dayNumber}";
                 if ($request->has($itineraryKey)) {
                     $timelines[] = [
@@ -185,11 +182,9 @@ class ToursManagementController extends Controller
         $tourId = $request->tourId;
 
         $getTour = $this->tours->getTour($tourId);
-        // Lấy ngày bắt đầu của tour và ngày hiện tại
         $startDate = Carbon::parse($getTour->startDate); // Chuyển đổi ngày bắt đầu sang đối tượng Carbon
         $today = Carbon::now(); // Lấy ngày hiện tại
 
-        // Kiểm tra nếu ngày bắt đầu <= hôm nay
         if ($startDate->lessThanOrEqualTo($today)) {
             return response()->json([
                 'success' => false,
@@ -253,10 +248,8 @@ class ToursManagementController extends Controller
                 'imageTempURL' => $filename,
             ];
 
-            // Lưu thông tin vào cơ sở dữ liệu
             $uploadImage = $this->tours->uploadTempImages($dataUpload);
 
-            // Kiểm tra kết quả lưu trữ
             if ($uploadImage) {
                 return response()->json([
                     'success' => true,
@@ -342,7 +335,6 @@ class ToursManagementController extends Controller
 
         $result = $this->tours->deleteTour($tourId);
         $tours = $this->tours->getAllTours();
-        // Kiểm tra kết quả trả về từ Model
         if ($result['success']) {
             return response()->json([
                 'success' => true,

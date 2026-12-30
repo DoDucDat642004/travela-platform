@@ -27,7 +27,6 @@ class ToursController extends Controller
             'mien_nam' => optional($domain->firstWhere('domain', 'n'))->count,
         ];
 
-        // Kiểm tra nếu yêu cầu là AJAX
         if ($request->ajax()) {
             return response()->json([
                 'tours' => view('clients.partials.filter-tours', compact('tours'))->render(),

@@ -30,6 +30,9 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - name: Run anti-slop static gate
+        run: python3 scripts/anti_slop_gate.py .
+
       - name: Setup PHP 8.2
         uses: shivammathur/setup-php@v2
         with:

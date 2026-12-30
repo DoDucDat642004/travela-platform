@@ -25,7 +25,6 @@ class MyTourController extends Controller
         $myTours = $this->user->getMyTours($userId);
         $userId = $this->getUserId();
         if ($userId) {
-            // Gọi API Python để lấy danh sách tour được gợi ý cho từng người dùng 
             try {
                 $apiUrl = 'http://127.0.0.1:5555/api/user-recommendations';
                 $response = Http::get($apiUrl, [

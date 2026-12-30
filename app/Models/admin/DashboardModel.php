@@ -23,7 +23,6 @@ class DashboardModel extends Model
             ->sum('amount');
         $userCount = DB::table('tbl_users')->count();
 
-        // Trả về mảng chứa các dữ liệu tổng hợp
         return [
             'tourWorking' => $tourWorking,
             'countBooking' => $countBooking,
@@ -34,13 +33,12 @@ class DashboardModel extends Model
 
     public function getValueDomain()
     {
-        // Lấy số lượng tours cho mỗi miền (b, t, n)
         return DB::table('tbl_tours')
             ->select(DB::raw('domain, COUNT(*) as count'))
-            ->whereIn('domain', ['b', 't', 'n'])  // Chỉ lấy các miền có domain b, t, n
-            ->groupBy('domain')  // Nhóm theo domain
+            ->whereIn('domain', ['b', 't', 'n'])
+            ->groupBy('domain')
             ->get()
-            ->pluck('count', 'domain');  // Trả về mảng với key là domain và value là count
+            ->pluck('count', 'domain');
     }
 
     public function getValuePayment()
